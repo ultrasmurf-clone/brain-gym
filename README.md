@@ -1,0 +1,77 @@
+# 🧠 Brain Gym
+
+Five brain-training drills that get harder as you do. One self-contained
+`index.html` — no build step, no dependencies, no network. Open it and play.
+
+## Play
+
+- **On a phone or desktop:** open the GitHub Pages link for this repo, then use
+  your browser's **Add to Home Screen** to launch it fullscreen like an app.
+- **On Android:** build the APK (see [`android/README.md`](android/README.md)).
+- **Anywhere else:** download `index.html` and open it in any browser.
+
+> On an **iPhone**, opening a downloaded `.html` file directly does not work —
+> every iOS browser is Safari underneath, and none of them can open local files.
+> Use the Pages link instead.
+
+## The drills
+
+| Drill | What it trains | Scored on |
+|---|---|---|
+| 🎨 **Stroop Test** | Inhibition — tap the ink colour, not the word | points in 60s |
+| 🔁 **Sequence Memory** | Working memory — repeat a growing pattern | longest sequence |
+| ➗ **Math Sprint** | Processing speed — 60s of mental arithmetic | points in 60s |
+| 🔢 **Schulte Table** | Visual search — tap 1→N in order | seconds per cell |
+| ⚡ **Reaction Time** | Simple reaction — tap on green, ignore decoys | median of 5 trials |
+
+Each has ten levels. Beat the level's target and it steps up; struggle and it
+eases off, so the difficulty tracks your current ability.
+
+## Progress is measured against the level, not the raw score
+
+Raw scores are **not comparable across levels** — a 7×7 Schulte table and a 4×4
+are different tasks, and Stroop adds colours as you climb. Charting raw numbers
+made a player who levelled up look like they were regressing.
+
+So every session is charted as a **percentage of the target for the level it was
+played at**: 100% means you hit that level's target exactly. The result is a
+sawtooth you can actually read — promotion, then climb again.
+
+Scores live in the browser's `localStorage`. There is no account and no server.
+The **💾 Backup** screen exports everything as text and restores from it, which
+is the only way to move progress between devices.
+
+## Why it works this way
+
+The design follows the "progressive overload" idea from the plasticity
+literature: the brain adapts when there is a sustained mismatch between demand
+and current capacity, so a drill that never gets harder stops producing benefit.
+
+- [Lövdén et al. 2010](https://www.semanticscholar.org/paper/A-theoretical-framework-for-the-study-of-adult-L%C3%B6vd%C3%A9n-B%C3%A4ckman/e5f2589e424ddee4cd4bb5bfb441c2e1f028481d) — the demand/capacity mismatch framework
+- [Jaeggi et al. 2008](https://www.pnas.org/doi/10.1073/pnas.0801268105) — adaptive training, dose-dependent gains
+- [Rebok et al. 2014](https://agsjournals.onlinelibrary.wiley.com/doi/abs/10.1111/jgs.12607) — ACTIVE trial, benefits at 10 years
+- [Redick et al. 2013](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0063614) — the sceptical counterweight
+
+**Honest caveat:** whether gains transfer beyond the trained skills is still
+debated. What is reliable is that you improve at what you train, and that
+consistency beats intensity. Short daily sessions win.
+
+## Accessibility
+
+The Stroop palette was chosen by maximising the minimum perceptual (OKLab)
+distance between all 28 colour pairs, with a chroma floor so each stays
+recognisable. The worst pair sits at ΔE 16.5 (11.9 simulated for red-green
+colour blindness); the naïve palette it replaced had pairs as close as 11.4 —
+and 3.6 under colour-blind simulation. A colour key is shown before each drill
+and can be reopened mid-drill, which pauses the clock.
+
+## Repository layout
+
+```
+index.html          the entire web app — inline CSS and JS, no dependencies
+android/            Gradle-free APK build (aapt2 → javac → d8 → apksigner)
+android/artwork/    launcher icon sources
+```
+
+The Android build copies `index.html` into the APK on every run, so the web app
+stays the single source of truth.
