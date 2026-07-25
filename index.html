@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- iOS: "Add to Home Screen" then launches fullscreen with no Safari chrome,
+     which is the only way this feels like an app on an iPhone. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Brain Gym">
+<meta name="theme-color" content="#0f1220">
+<meta name="color-scheme" content="dark">
+<title>Brain Gym</title>
+<style>
+  :root {
+    --bg: #0f1220;
+    --panel: #1a1f35;
+    --panel2: #232a4a;
+    --text: #e8eaf6;
+    --muted: #9aa3c7;
+    --accent: #6c8cff;
+    --button: #4965d6;
+    --good: #3ddc84;
+    --bad: #ff5c7a;
+    --warn: #ffc94d;
+    --radius: 14px;
+    /* chart tokens (dark-mode steps) */
+    --series1: #3987e5;
+    --grid: #2a3152;
+    --axis: #3a4270;
+    --delta-good: #55dfa0;
+    --delta-bad: #ff8298;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); color-scheme: dark; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: radial-gradient(1200px 800px at 70% -10%, #1d2547 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+    /* viewport-fit=cover lets the page paint edge to edge, which on an iPhone
+       means under the Dynamic Island and the home indicator unless we inset it
+       ourselves. Android does this natively in the WebView host; Safari cannot. */
+    padding-top: max(24px, env(safe-area-inset-top));
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+    padding-bottom: max(48px, env(safe-area-inset-bottom));
+    overscroll-behavior-y: none;
+    -webkit-text-size-adjust: 100%;   /* iOS otherwise inflates text on rotate */
+  }
+  h1 { font-size: 1.9rem; letter-spacing: 0.5px; }
+  h1 span { color: var(--accent); }
+  .tagline { color: var(--muted); margin: 6px 0 16px; font-size: 0.95rem; text-align: center; }
+
+  .toolbar { width: 100%; max-width: 860px; display: flex; justify-content: flex-end; margin-bottom: 12px; }
+
+  .menu {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    width: 100%;
+    max-width: 860px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid #2b3358;
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    cursor: pointer;
+    transition: transform .15s, border-color .15s, box-shadow .15s;
+    text-align: left;
+    position: relative;
+    width: 100%;
+    min-height: 154px;
+    color: var(--text);
+    appearance: none;
+  }
+  .card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 8px 24px rgba(108,140,255,.15); }
+  .card .emoji { font-size: 1.6rem; }
+  .card .card-title { display: block; margin: 8px 0 4px; font-size: 1.05rem; font-weight: 700; }
+  .card .card-desc { display: block; color: var(--muted); font-size: 0.82rem; line-height: 1.35; }
+  .card .best { display: block; margin-top: 10px; font-size: 0.78rem; color: var(--warn); }
+  .lv {
+    position: absolute; top: 12px; right: 12px;
+    background: var(--panel2); border: 1px solid #39406b;
+    border-radius: 999px; padding: 3px 10px;
+    font-size: 0.75rem; font-weight: 700; color: var(--accent);
+  }
+
+  .science {
+    width: 100%; max-width: 860px; margin-top: 18px;
+    background: var(--panel); border: 1px solid #2b3358; border-radius: var(--radius);
+    padding: 4px 18px 4px;
+  }
+  .science summary { cursor: pointer; padding: 12px 0; font-weight: 600; }
+  .science .body { padding: 2px 0 14px; color: var(--muted); font-size: 0.86rem; line-height: 1.55; }
+  .science .body p { margin-bottom: 8px; }
+  .science a { color: var(--accent); }
+  .science b { color: var(--text); }
+
+  .stage {
+    position: relative;          /* anchors the colour-key overlay */
+    width: 100%;
+    max-width: 860px;
+    background: var(--panel);
+    border: 1px solid #2b3358;
+    border-radius: var(--radius);
+    padding: 24px;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    min-height: 420px;
+  }
+  .stage.active { display: flex; }
+
+  .topbar { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .topbar .stats { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 16px; font-size: 0.95rem; color: var(--muted); }
+  .topbar .stats b { color: var(--text); }
+
+  button {
+    font: inherit; border: none; border-radius: 10px;
+    min-height: 48px; padding: 10px 20px; cursor: pointer;
+    background: var(--button); color: #fff;
+    transition: filter .15s, transform .1s;
+    touch-action: manipulation;
+  }
+  button:hover { filter: brightness(1.12); }
+  button:active { transform: scale(.97); }
+  button:disabled { cursor: default; opacity: .72; transform: none; filter: none; }
+  button.ghost { background: var(--panel2); color: var(--text); }
+  button.big { font-size: 1.2rem; padding: 14px 34px; }
+  button:focus-visible, input:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--warn);
+    outline-offset: 3px;
+  }
+
+  .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; width: 100%; }
+  .bigtext { font-size: 3rem; font-weight: 700; }
+  .feedback { height: 24px; font-weight: 600; }
+  .feedback.good { color: var(--good); }
+  .feedback.bad { color: var(--bad); }
+  /* Results screen. Buttons start locked for a beat so a late tap from the
+     drill cannot press them; the hint holds its own height so nothing shifts
+     under the finger when it clears. */
+  .finish-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .finish-actions button:disabled { opacity: .35; }
+  .finish-actions.ready button { animation: finish-wake .18s ease-out; }
+  .finish-hint { min-height: 1.15em; font-size: .78rem; color: var(--muted); }
+  @keyframes finish-wake { from { opacity: .35; } to { opacity: 1; } }
+
+  /* Stroop colour key: shown before the drill and reachable mid-drill. */
+  .key-title { font-size: 1.05rem; }
+  .key-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 560px; }
+  .key-chip { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 76px; }
+  .key-swatch { width: 100%; height: 32px; border-radius: 8px; border: 1px solid rgba(255,255,255,.16); }
+  .key-name { font-size: .82rem; font-weight: 800; letter-spacing: .3px; }
+  .keybtn { font-size: .82rem; padding: 7px 14px; }
+  .key-overlay {
+    position: absolute; inset: 0; z-index: 20;
+    background: var(--panel); border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+  }
+  .key-panel { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+
+  .lvmsg { font-weight: 700; font-size: 1.05rem; }
+  .lvmsg.up { color: var(--good); }
+  .lvmsg.down { color: var(--warn); }
+  .lvmsg.stay { color: var(--muted); font-weight: 500; }
+
+  /* Stroop */
+  .stroop-word { font-size: 3.2rem; font-weight: 800; letter-spacing: 2px; }
+  .choices { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 620px; }
+  .choices button { min-width: 100px; background: var(--panel2); color: var(--text); border: 1px solid #39406b; }
+  .qtrack { width: 260px; max-width: 100%; height: 6px; border-radius: 3px; background: var(--panel2); overflow: hidden; }
+  .qfill { height: 100%; width: 100%; background: var(--accent); border-radius: 3px; }
+
+  /* Sequence */
+  .seq-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: min(100%, 294px, 54vh); }
+  .seq-cell {
+    width: 100%; height: 90px; min-height: 0; padding: 0; border-radius: 12px;
+    background: var(--panel2); border: 1px solid #39406b; cursor: pointer;
+    transition: background .1s, transform .1s;
+  }
+  .seq-cell.lit { background: var(--accent); transform: scale(1.06); }
+  .seq-cell.err { background: var(--bad); }
+  .seq-cell:disabled { opacity: 1; }
+
+  /* Math */
+  .math-q { font-size: 2.6rem; font-weight: 700; }
+  input.answer {
+    font: inherit; font-size: 1.6rem; text-align: center;
+    width: 170px; padding: 10px; border-radius: 10px;
+    border: 1px solid #39406b; background: var(--panel2); color: var(--text);
+    outline: none;
+  }
+  input.answer:focus { border-color: var(--accent); }
+  .math-form { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+  /* Schulte */
+  .schulte-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-size), minmax(0, 1fr));
+    gap: clamp(3px, 1.3vw, 7px);
+    width: 100%;
+    /* Bound by HEIGHT too: in landscape a width-only cap pushed the bottom rows
+       of a 7x7 below the fold, forcing scrolling during a timed drill. */
+    max-width: min(var(--grid-max), 96vw, 54vh);
+  }
+  .schulte-grid button {
+    width: 100%; height: var(--cell-height); min-height: 0;
+    font-weight: 600; padding: 0;
+    background: var(--panel2); color: var(--text); border: 1px solid #39406b;
+  }
+  .schulte-grid button.done { opacity: 0.25; pointer-events: none; }
+
+  /* Reaction */
+  .react-pad {
+    width: 100%; max-width: 520px; height: 260px; border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; font-weight: 700; cursor: pointer; user-select: none;
+    background: var(--panel2);
+    color: var(--text); text-align: center; padding: 12px;
+  }
+  .react-pad.wait { background: #7a2a3d; }
+  .react-pad.go { background: #1f7a4d; }
+  .react-pad.no { background: #a91e3c; font-size: 2rem; }
+
+  /* Progress view */
+  .prog-tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .prog-tabs button { padding: 8px 14px; font-size: 0.9rem; background: var(--panel2); color: var(--muted); border: 1px solid #39406b; }
+  /* Selected tab: darker accent for AA contrast against white, plus a weight
+     and underline change so selection is never signalled by colour alone. */
+  .prog-tabs button.on {
+    background: #3f5fd6; color: #fff; border-color: #7d95ff;
+    font-weight: 700; box-shadow: inset 0 -3px 0 #ffffff;
+  }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; width: 100%; }
+  .tile { background: var(--panel2); border-radius: 10px; padding: 12px 14px; }
+  .tile .lab { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+  .tile .val { font-size: 1.35rem; font-weight: 600; }
+  .tile .delta { font-size: 0.8rem; font-weight: 600; margin-top: 2px; }
+  .chartbox { width: 100%; position: relative; }
+  .chartbox h4 { font-size: 0.95rem; margin-bottom: 2px; }
+  .chartbox .sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
+  .chartbox svg { width: 100%; height: auto; display: block; outline: none; }
+  .chartbox svg:focus-visible { box-shadow: 0 0 0 2px var(--accent); border-radius: 8px; }
+  .tip {
+    position: absolute; pointer-events: none; display: none;
+    background: #0d1020; border: 1px solid #39406b; border-radius: 8px;
+    padding: 8px 11px; font-size: 0.8rem; z-index: 5;
+    max-width: min(250px, 90%); overflow-wrap: anywhere;
+    box-shadow: 0 6px 18px rgba(0,0,0,.4);
+  }
+  .tip .v { font-size: 1rem; font-weight: 700; color: var(--text); }
+  .tip .s { color: var(--muted); }
+  .histtable { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .histtable th { text-align: left; color: var(--muted); font-weight: 500; padding: 6px 10px; border-bottom: 1px solid var(--grid); font-size: 0.78rem; }
+  .histtable td { padding: 6px 10px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+  .histtable td.num { font-weight: 600; }
+
+  .hidden { display: none !important; }
+  .sr-only {
+    position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+  .muted { color: var(--muted); font-size: 0.9rem; text-align: center; line-height: 1.5; }
+  .notice {
+    width: 100%; max-width: 860px; margin-bottom: 12px; padding: 10px 14px;
+    border: 1px solid #7d6632; border-radius: 10px; background: #2a251c;
+    color: #ffe3a3; font-size: .85rem; text-align: center;
+  }
+
+  @supports (aspect-ratio: 1 / 1) {
+    .seq-cell, .schulte-grid button { height: auto; aspect-ratio: 1; }
+  }
+
+  textarea#bk {
+    width: 100%; max-width: 560px; min-height: 110px; resize: vertical;
+    font-family: ui-monospace, Consolas, monospace; font-size: .72rem;
+    padding: 10px; border-radius: 10px; border: 1px solid #39406b;
+    background: var(--panel2); color: var(--text);
+  }
+
+  /* Digits and words inside drill controls are selectable text: a long-press
+     during a timed drill pops the system Copy/Share toolbar over the board. */
+  .seq-cell, .schulte-grid button, .choices button, .card { user-select: none; -webkit-user-select: none; }
+  .schulte-grid button, .seq-cell, .choices button { -webkit-touch-callout: none; }
+
+  /* Drills need the vertical space more than the branding does. Hiding the
+     header here also keeps .stage's min-height honest. */
+  body.in-stage h1, body.in-stage .tagline { display: none; }
+  #arena:focus { outline: none; }
+
+  /* NARROW viewports only. These rules (single-column menu, stacked topbar,
+     two-up choice buttons) are about lack of WIDTH — applying them to a short
+     landscape screen stacks content and makes the overflow worse, not better. */
+  @media (max-width: 520px) {
+    body {
+      padding: max(16px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+               max(32px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    }
+    h1 { font-size: 1.65rem; }
+    .tagline { font-size: .88rem; }
+    .menu { grid-template-columns: 1fr; gap: 10px; }
+    .card { min-height: 0; padding: 15px 14px; }
+    .stage { min-height: 0; padding: 16px 12px; gap: 14px; }
+    .topbar { align-items: flex-start; flex-direction: column; }
+    .topbar .stats { width: 100%; justify-content: center; font-size: .86rem; }
+    .bigtext { font-size: 2.35rem; text-align: center; }
+    .stroop-word { font-size: clamp(2.15rem, 13vw, 3.2rem); }
+    .choices { gap: 8px; }
+    .choices button { flex: 1 1 42%; min-width: 0; padding-inline: 8px; }
+    .seq-grid { gap: 8px; }
+    .react-pad { height: 200px; height: min(42dvh, 260px); }
+    .menu, .stage, .science, .toolbar, .notice { max-width: 620px; }
+    .prog-tabs { flex-wrap: nowrap; justify-content: flex-start; width: 100%; overflow-x: auto; padding: 3px; }
+    .prog-tabs button { flex: 0 0 auto; }
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .histtable { font-size: .78rem; }
+    .histtable th, .histtable td { padding: 6px 5px; }
+  }
+
+  /* SHORT viewports (landscape phones): a timed drill must fit without
+     scrolling. Purely vertical compaction — nothing here stacks content. */
+  @media (max-height: 560px) {
+    /* Landscape on a notched iPhone puts the cutout on the left or right edge. */
+    body {
+      padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+               max(12px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    }
+    .stage { min-height: 0; padding: 10px 12px; gap: 8px; }
+    .center { gap: 10px; }
+    .topbar { flex-direction: row; align-items: center; }
+    .stroop-word { font-size: clamp(1.5rem, 7vh, 2.4rem); letter-spacing: 1px; }
+    .choices { gap: 6px; max-width: 100%; }        /* the 620px cap forced needless wrapping */
+    .choices button { flex: 0 1 auto; padding: 7px 10px; font-size: .8rem; min-width: 0; }
+    .qtrack { width: 200px; height: 5px; }
+    .bigtext { font-size: 1.8rem; }
+    .muted { font-size: .78rem; line-height: 1.35; }
+    .react-pad { height: min(52vh, 200px); }
+    button.big { padding: 9px 18px; font-size: 1rem; }
+    .math-q { font-size: 1.8rem; }
+    textarea#bk { min-height: 70px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      transition-duration: .01ms !important;
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <h1>🧠 Brain <span>Gym</span></h1>
+  <p class="tagline">Progressive overload for your brain: beat the target → level up. Struggle → it eases off.</p>
+  <div class="notice hidden" id="storage-warning" role="status">Progress cannot be saved right now. This session will still work.</div>
+
+  <div class="toolbar" id="toolbar">
+    <button class="ghost" onclick="showProgress()">📈 My progress</button>
+    <button class="ghost" onclick="showBackup()">💾 Backup</button>
+  </div>
+
+  <div class="menu" id="menu"></div>
+
+  <details class="science" id="science">
+    <summary>🧬 The science: train it like a muscle</summary>
+    <div class="body">
+      <p><b>Overload drives adaptation.</b> The leading framework of brain plasticity (<a href="https://www.semanticscholar.org/paper/A-theoretical-framework-for-the-study-of-adult-L%C3%B6vd%C3%A9n-B%C3%A4ckman/e5f2589e424ddee4cd4bb5bfb441c2e1f028481d">Lövdén et al. 2010, <i>Psychological Bulletin</i></a>) says the brain only rewires when there's a sustained <b>mismatch between demand and your current capacity</b> — exactly like muscle. Too easy = no stimulus. That's why every drill here adapts: it keeps you just above your comfort zone.</p>
+      <p><b>Adaptive training shows dose-dependent gains.</b> The landmark <a href="https://www.pnas.org/doi/10.1073/pnas.0801268105">Jaeggi et al. 2008 (<i>PNAS</i>)</a> study trained working memory with a task that got harder as you improved — more sessions, bigger gains.</p>
+      <p><b>Gains can last a decade.</b> In the 2,800-person ACTIVE trial, ten sessions of adaptive speed-of-processing training still showed benefits <a href="https://agsjournals.onlinelibrary.wiley.com/doi/abs/10.1111/jgs.12607">10 years later (Rebok et al. 2014)</a>, and follow-ups link it to a ~25% lower dementia incidence over 20 years (<a href="https://www.hopkinsmedicine.org/news/newsroom/news-releases/2026/02/cognitive-speed-training-linked-to-lower-dementia-incidence-up-to-20-years-later">Johns Hopkins, 2026</a>).</p>
+      <p><b>Honest caveat:</b> whether gains transfer far beyond the trained skills is <a href="https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0063614">still debated</a>. What's reliable: you get better at what you train, and consistency beats intensity — same as the gym. Short daily sessions win.</p>
+    </div>
+  </details>
+
+  <div class="stage" id="stage">
+    <div class="topbar">
+      <button class="ghost" id="menu-button" onclick="goMenu()">← Menu</button>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="center" id="arena" tabindex="-1"></div>
+    <div class="key-overlay hidden" id="key-overlay"></div>
+  </div>
+
+<script>
+const $ = s => document.querySelector(s);
+const arena = () => $("#arena");
+const stats = () => $("#stats");
+const timers = new Set();
+let timersPaused = false;
+let keyPaused = false;   // Stroop colour key is open: stay paused even on app resume
+let pauseStartedAt = 0;
+let totalPausedMs = 0;
+
+const activeNow = () => {
+  const now = performance.now();
+  return now - totalPausedMs - (timersPaused ? now - pauseStartedAt : 0);
+};
+const armTimer = timer => {
+  timer.startedAt = performance.now();
+  timer.handle = setTimeout(() => {
+    timer.handle = null;
+    if (!timers.has(timer)) return;
+    if (timer.repeat) timer.remaining = timer.delay;
+    else timers.delete(timer);
+    timer.fn();
+    if (timer.repeat && timers.has(timer) && !timersPaused) armTimer(timer);
+  }, timer.remaining);
+};
+const scheduleTimer = (fn, ms, repeat) => {
+  const timer = { fn, delay: ms, remaining: ms, repeat, handle: null, startedAt: 0 };
+  timers.add(timer);
+  if (!timersPaused) armTimer(timer);
+  return timer;
+};
+const later = (fn, ms) => scheduleTimer(fn, ms, false);
+const every = (fn, ms) => scheduleTimer(fn, ms, true);
+const cancelTimer = timer => {
+  if (!timer) return;
+  if (timer.handle !== null) clearTimeout(timer.handle);
+  timer.handle = null;
+  timers.delete(timer);
+};
+const clearTimers = () => {
+  timers.forEach(timer => {
+    if (timer.handle !== null) clearTimeout(timer.handle);
+    timer.handle = null;
+  });
+  timers.clear();
+};
+const pauseTimers = () => {
+  if (timersPaused) return;
+  timersPaused = true;
+  pauseStartedAt = performance.now();
+  timers.forEach(timer => {
+    if (timer.handle === null) return;
+    clearTimeout(timer.handle);
+    timer.handle = null;
+    timer.remaining = Math.max(0, timer.remaining - (pauseStartedAt - timer.startedAt));
+  });
+};
+const resumeTimers = () => {
+  if (!timersPaused) return;
+  const now = performance.now();
+  totalPausedMs += now - pauseStartedAt;
+  timersPaused = false;
+  timers.forEach(armTimer);
+};
+const countdown = (seconds, onTick, onDone) => {
+  const deadline = activeNow() + seconds * 1000;
+  let previous = -1;
+  let ticker = null;
+  const tick = () => {
+    const remaining = Math.max(0, Math.ceil((deadline - activeNow()) / 1000));
+    if (remaining !== previous) {
+      previous = remaining;
+      onTick(remaining);
+    }
+    if (remaining === 0) {
+      cancelTimer(ticker);
+      onDone();
+    }
+  };
+  ticker = every(tick, 200);
+  tick();
+  return ticker;
+};
+
+/* ---------- persistence ---------- */
+const DB_KEY = "braingym_v2";
+const MAXLV = 10;
+const HISTORY_LIMIT = 365;
+const CHART_LIMIT = 120;
+let storageAvailable = true;
+let storageWasReset = false;
+let parsedDb = null;
+try {
+  const storedDb = localStorage.getItem(DB_KEY);
+  if (storedDb !== null) {
+    try {
+      parsedDb = JSON.parse(storedDb);
+    } catch (error) {
+      storageWasReset = true;
+    }
+  }
+} catch (error) {
+  storageAvailable = false;
+}
+const clampLevel = value => Math.min(MAXLV, Math.max(1, Math.trunc(value)));
+const normalizeRecord = (value, id) => {
+  const source = value && typeof value === "object" ? value : {};
+  const numericLevel = Number(source.level);
+  const numericBest = Number(source.best);
+  const history = Array.isArray(source.history) ? source.history : [];
+  const validHistory = history
+    .filter(item => item && Number.isFinite(Number(item.t)) && Number.isFinite(Number(item.score)));
+  const normalizedHistory = validHistory
+    .slice(-HISTORY_LIMIT)
+    .map(item => ({
+      t: Number(item.t),
+      score: Number(item.score),
+      level: Number.isFinite(Number(item.level)) ? clampLevel(Number(item.level)) : 1,
+    }));
+  let best = source.best !== null && Number.isFinite(numericBest) ? numericBest : null;
+  if (best === null && normalizedHistory.length) {
+    const lowerBetter = id === "schulte" || id === "react";
+    best = normalizedHistory.reduce(
+      (current, item) => lowerBetter ? Math.min(current, item.score) : Math.max(current, item.score),
+      normalizedHistory[0].score);
+  }
+  const numericSessions = Number(source.sessions);
+  return {
+    level: Number.isFinite(numericLevel) ? clampLevel(numericLevel) : 1,
+    best,
+    sessions: Number.isFinite(numericSessions)
+      ? Math.max(normalizedHistory.length, Math.trunc(numericSessions))
+      : validHistory.length,
+    history: normalizedHistory,
+  };
+};
+const sourceGames = parsedDb && parsedDb.games && typeof parsedDb.games === "object" ? parsedDb.games : {};
+const db = { version: 2, games: {} };
+Object.keys(sourceGames).forEach(id => { db.games[id] = normalizeRecord(sourceGames[id], id); });
+const gd = id => db.games[id] || (db.games[id] = normalizeRecord(null, id));
+const showStorageWarning = message => {
+  const warning = $("#storage-warning");
+  if (message) warning.textContent = message;
+  warning.classList.remove("hidden");
+};
+const persist = () => {
+  try {
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+    storageAvailable = true;
+    $("#storage-warning").classList.add("hidden");
+    return true;
+  } catch (error) {
+    storageAvailable = false;
+    showStorageWarning("Progress cannot be saved right now. This session will still work.");
+    return false;
+  }
+};
+const shuffled = values => {
+  const result = Array.from(values);
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = result[i];
+    result[i] = result[j];
+    result[j] = tmp;
+  }
+  return result;
+};
+
+/* ---------- game registry + difficulty curves ---------- */
+const GAMES = [
+  { id: "stroop",  emoji: "🎨", name: "Stroop Test",     desc: "Tap the ink colour, not the word. Higher levels: more colours, less time.", unit: "pts",
+    up: (s,L) => s >= T.stroop(L), down: (s,L) => s < T.stroop(L)/3, targetText: L => T.stroop(L) + " pts" },
+  { id: "seq",     emoji: "🔁", name: "Sequence Memory", desc: "Repeat the growing pattern. Higher levels: longer starts, faster playback.", unit: "lvl",
+    up: (s,L) => s >= T.seq(L), down: (s,L) => s < Math.ceil(T.seq(L)/2), targetText: L => "reach " + T.seq(L) },
+  { id: "math",    emoji: "➗", name: "Math Sprint",     desc: "60 seconds of arithmetic. Higher levels: bigger numbers, ÷ and two-step sums.", unit: "pts",
+    up: (s,L) => s >= T.math(L), down: (s,L) => s < T.math(L)/3, targetText: L => T.math(L) + " pts" },
+  { id: "schulte", emoji: "🔢", name: "Schulte Table",   desc: "Tap the numbers in order, fast. Higher levels: bigger grids, tighter times.", unit: "s/cell", lowerBetter: true,
+    up: (s,L) => s <= T.schulte(L), down: (s,L) => s > 3.0, targetText: L => "≤ " + T.schulte(L).toFixed(2) + " s/cell" },
+  { id: "react",   emoji: "⚡", name: "Reaction Time",   desc: "Tap on green. Higher levels: red decoys and shrinking tap windows.", unit: "ms", lowerBetter: true,
+    up: (s,L) => s <= T.react(L), down: (s,L) => s > 900, targetText: L => "median ≤ " + T.react(L) + " ms" },
+];
+const GAME = id => GAMES.find(g => g.id === id);
+
+/* level-up targets (the "next weight on the bar") */
+const T = {
+  stroop: L => 250 + 90 * (L - 1),
+  seq: L => 4 + L,
+  math: L => 140 + 55 * (L - 1),
+  schulte: L => L >= 9 ? (L === 9 ? 1.15 : 1.0) : (L % 2 === 1 ? 1.7 : 1.35),
+  react: L => Math.max(380, 480 - 12 * (L - 1)),
+};
+/* per-level game parameters */
+const P = {
+  stroopColors: L => Math.min(4 + L, 8),
+  stroopQms: L => Math.max(1500, 3200 - 180 * (L - 1)),
+  seqStart: L => Math.min(1 + Math.floor((L - 1) / 2), 5),
+  seqSpeed: L => Math.max(280, 600 - 35 * (L - 1)),
+  schulteSize: L => Math.min(4 + Math.floor((L - 1) / 2), 7),
+  reactDecoy: L => L >= 2 ? Math.min(0.2 + 0.06 * (L - 1), 0.5) : 0,
+  reactWindow: L => L >= 5 ? Math.max(600, 1400 - 80 * (L - 1)) : Infinity,
+};
+
+const fmtScore = (id, v) => id === "schulte" ? v.toFixed(2) : Math.round(v);
+
+/* Raw scores are NOT comparable across levels — a 7×7 Schulte and a 4×4 are
+   different tasks, and Stroop gets more colours as you climb. Charting raw
+   scores therefore makes a player who levels up look like they regressed.
+   This index normalises every session against the target of the level it was
+   played at: 100 = exactly hit that level's level-up target. */
+const scoreIndex = (id, score, level) => {
+  const game = GAME(id);
+  if (!game || !T[id] || !Number.isFinite(Number(score))) return null;
+  const target = T[id](clampLevel(Number.isFinite(Number(level)) ? Number(level) : 1));
+  if (!Number.isFinite(target) || target <= 0) return null;
+  const value = Number(score);
+  if (game.lowerBetter) return value > 0 ? Math.round(target / value * 100) : null;
+  return Math.round(value / target * 100);
+};
+const peakIndex = (id, history) => history.reduce((best, h) => {
+  const v = scoreIndex(id, h.score, h.level);
+  return v === null ? best : (best === null ? v : Math.max(best, v));
+}, null);
+
+/* ---------- menu ---------- */
+function renderMenu() {
+  $("#menu").innerHTML = GAMES.map(g => {
+    const r = gd(g.id);
+    const sessions = r.sessions;
+    const peak = peakIndex(g.id, r.history);
+    return `<button type="button" class="card" onclick="startGame('${g.id}')">
+      <span class="lv">Lv ${r.level}</span>
+      <span class="emoji" aria-hidden="true">${g.emoji}</span>
+      <span class="card-title">${g.name}</span>
+      <span class="card-desc">${g.desc}</span>
+      <span class="best">${peak === null ? "No record yet" : (peak > 0 ? "🏆 " : "") + "Peak: " + peak + "% of target"}${sessions ? " · " + sessions + " session" + (sessions > 1 ? "s" : "") : ""}</span>
+    </button>`;
+  }).join("");
+}
+
+function goMenu() {
+  const wasInStage = $("#stage").classList.contains("active");
+  closeKeyOverlay();
+  clearTimers();
+  document.body.classList.remove("in-stage");
+  $("#stage").classList.remove("active");
+  $("#menu").style.display = "grid";
+  $("#toolbar").style.display = "flex";
+  $("#science").style.display = "block";
+  renderMenu();
+  if (wasInStage) {
+    requestAnimationFrame(() => {
+      const firstCard = $(".card");
+      if (firstCard) firstCard.focus();
+    });
+  }
+}
+
+/* Any navigation must clear the colour-key overlay, or its paused state would
+   leak into the next screen and freeze that drill's timers. */
+function closeKeyOverlay() {
+  const overlay = $("#key-overlay");
+  if (overlay) { overlay.classList.add("hidden"); overlay.innerHTML = ""; }
+  if (keyPaused) { keyPaused = false; resumeTimers(); }
+}
+
+function enterStage() {
+  closeKeyOverlay();
+  clearTimers();
+  $("#menu").style.display = "none";
+  $("#toolbar").style.display = "none";
+  $("#science").style.display = "none";
+  $("#stage").classList.add("active");
+  document.body.classList.add("in-stage");
+  // Move focus into the new view: otherwise focus stays on the now-hidden card
+  // and assistive tech announces nothing at all. A drill that wants a specific
+  // control (Math's input) focuses it afterwards and wins.
+  arena().focus({ preventScroll: true });
+}
+
+function startGame(id) {
+  const gameFn = ({ stroop, seq, math, schulte, react })[id];
+  if (!gameFn) return;
+  enterStage();
+  gameFn();
+}
+
+/* ---------- session end: record, adapt difficulty ---------- */
+function finish(id, score, label) {
+  clearTimers();
+  const game = GAME(id), rec = gd(id), L = rec.level;
+  const priorPeak = peakIndex(id, rec.history);   // must be read BEFORE this session is pushed
+  const idx = scoreIndex(id, score, L);
+  rec.history.push({ t: Date.now(), score, level: L });
+  rec.sessions++;
+  if (rec.history.length > HISTORY_LIMIT) rec.history.splice(0, rec.history.length - HISTORY_LIMIT);
+  if (rec.best === null || (game.lowerBetter ? score < rec.best : score > rec.best)) rec.best = score;
+  // A record is a new PEAK against the level's own target, not a bigger raw
+  // number — otherwise levelling up would make records impossible to beat.
+  const isRecord = idx !== null && (priorPeak === null || idx > priorPeak);
+
+  let delta = 0;
+  if (game.up(score, L) && L < MAXLV) delta = 1;
+  else if (L > 1 && game.down(score, L)) delta = -1;
+  rec.level = L + delta;
+  const saved = persist();
+
+  const lvmsg = delta > 0
+    ? `<div class="lvmsg up">⬆️ Level up! Now Lv ${rec.level}${rec.level === MAXLV ? " (max)" : ""}</div>`
+    : delta < 0
+    ? `<div class="lvmsg down">⬇️ Eased back to Lv ${rec.level} — rebuild the base</div>`
+    : L === MAXLV
+    ? `<div class="lvmsg stay">Max level · target: ${game.targetText(L)}</div>`
+    : `<div class="lvmsg stay">Level-up target: ${game.targetText(L)}</div>`;
+
+  arena().innerHTML = `
+    <div class="bigtext">${label}</div>
+    ${idx === null ? "" : `<div class="muted">${idx}% of the Lv ${L} target</div>`}
+    ${isRecord ? '<div style="color:var(--warn);font-weight:700;font-size:1.1rem">🏆 New personal best!</div>' : ''}
+    ${lvmsg}
+    ${saved ? "" : '<div class="muted">This result could not be saved.</div>'}
+    <div class="muted">Peak: ${peakIndex(id, rec.history)}% of target · best raw ${fmtScore(id, rec.best)} ${game.unit}</div>
+    <div class="finish-actions" id="finish-actions">
+      <button class="big" onclick="startGame('${id}')">Play again</button>
+      <button class="big ghost" onclick="showProgress('${id}')">📈 Progress</button>
+      <button class="big ghost" onclick="goMenu()">Menu</button>
+    </div>
+    <div class="finish-hint" id="finish-hint">one moment…</div>`;
+  stats().innerHTML = "";
+  armFinishActions();
+}
+
+/* A tap aimed at the last question lands here if the session ends in the same
+   instant — which was starting a new game nobody asked for. Ignore input on the
+   results screen briefly so an in-flight finger cannot trigger anything.
+   Deliberately a plain setTimeout, not the pausable `later`: clearTimers() must
+   never be able to strand these buttons disabled. */
+const FINISH_LOCKOUT_MS = 1000;
+function armFinishActions() {
+  const holder = $("#finish-actions"), hint = $("#finish-hint");
+  if (!holder) return;
+  const buttons = [...holder.querySelectorAll("button")];
+  buttons.forEach(b => { b.disabled = true; });
+  setTimeout(() => {
+    buttons.forEach(b => { b.disabled = false; });
+    if (hint) hint.textContent = "";
+    holder.classList.add("ready");
+  }, FINISH_LOCKOUT_MS);
+}
+
+/* ---------- STROOP ---------- */
+function stroop() {
+  const L = gd("stroop").level;
+  // Chosen by maximising the minimum perceptual (OKLab) distance between every
+  // pair, with a chroma floor so each stays obviously nameable. The old set had
+  // YELLOW/ORANGE at ΔE 11.4 and PURPLE/PINK at 12.4 — below the ~15 floor for
+  // "tell these apart at a glance" — and BLUE/PURPLE collapsed to ΔE 3.6 under
+  // red-green colour blindness. Worst pair here is 16.5 (11.6 simulated CVD).
+  // Order matters: slice(0, n) introduces colours by level, so the closest
+  // partners arrive last.
+  const POOL = [
+    { name: "RED", css: "#fe4145" }, { name: "GREEN", css: "#04d47f" },
+    { name: "BLUE", css: "#0288fd" }, { name: "YELLOW", css: "#f7d21a" },
+    { name: "PURPLE", css: "#c49bff" }, { name: "ORANGE", css: "#e19005" },
+    { name: "CYAN", css: "#59fffd" }, { name: "PINK", css: "#fd09af" },
+  ];
+  const COLORS = POOL.slice(0, P.stroopColors(L));
+  const QMS = P.stroopQms(L);
+  let score = 0, time = 60, streak = 0, qt = null;
+  const tick = () => {
+    stats().innerHTML = `<span>Lv <b>${L}</b></span><span>Score <b>${score}</b></span><span>Streak <b>${streak}</b></span><span>Time <b>${time}s</b></span>`;
+  };
+
+  const keyGrid = () => `<div class="key-grid">${COLORS.map(c =>
+    `<div class="key-chip"><span class="key-swatch" style="background:${c.css}"></span>
+       <span class="key-name" style="color:${c.css}">${c.name}</span></div>`).join("")}</div>`;
+
+  /* Mid-drill reference. It pauses the clock AND covers the question, so it
+     cannot be used to buy thinking time on the answer currently on screen. */
+  const openKey = () => {
+    const overlay = $("#key-overlay");
+    keyPaused = true;
+    pauseTimers();
+    overlay.innerHTML = `<div class="key-panel">
+        <h3>Colour key</h3>
+        ${keyGrid()}
+        <div class="muted">Timer is paused. The question is hidden while this is open.</div>
+        <button class="big" id="key-close">Resume</button>
+      </div>`;
+    overlay.classList.remove("hidden");
+    $("#key-close").focus({ preventScroll: true });
+    $("#key-close").onclick = () => {
+      overlay.classList.add("hidden");
+      overlay.innerHTML = "";
+      keyPaused = false;
+      resumeTimers();
+    };
+  };
+
+  const round = () => {
+    cancelTimer(qt);
+    const word = COLORS[Math.random() * COLORS.length | 0];
+    let ink;
+    do { ink = COLORS[Math.random() * COLORS.length | 0]; } while (Math.random() < 0.7 && ink.name === word.name);
+    const opts = shuffled(COLORS);
+    let answered = false;
+    arena().innerHTML = `
+      <div class="muted">Tap the <b>ink colour</b>, ignore the word</div>
+      <div class="stroop-word" style="color:${ink.css}">${word.name}</div>
+      <div class="qtrack"><div class="qfill" id="qfill"></div></div>
+      <div class="choices">${opts.map(c => `<button data-c="${c.name}">${c.name}</button>`).join("")}</div>
+      <button class="ghost keybtn" id="keybtn">🎨 Colour key</button>`;
+    $("#keybtn").onclick = openKey;
+    // Driven by the pausable clock rather than a CSS transition: a transition
+    // keeps running while the app is backgrounded (desyncing from the real
+    // deadline) and is flattened to 0.01ms by the reduced-motion rule, which
+    // removed the time cue entirely for those users.
+    const fill = $("#qfill");
+    const startedAt = activeNow(), shownAt = startedAt;
+    const bar = every(() => {
+      const left = Math.max(0, 1 - (activeNow() - startedAt) / QMS);
+      fill.style.width = (left * 100).toFixed(1) + "%";
+    }, 50);
+    qt = later(() => {
+      if (answered) return;
+      answered = true;
+      cancelTimer(bar);
+      score = Math.max(0, score - 5);
+      streak = 0;
+      tick();
+      round();
+    }, QMS);
+    arena().querySelectorAll(".choices button").forEach(btn => {
+      btn.onclick = () => {
+        if (answered) return;
+        // A finger bouncing off the previous question would otherwise answer
+        // this one instantly. 120ms is below the floor for a visual choice
+        // reaction, so no deliberate answer is ever discarded here.
+        if (activeNow() - shownAt < 120) return;
+        answered = true;
+        cancelTimer(qt); cancelTimer(bar);
+        if (btn.dataset.c === ink.name) { score += 10 + Math.min(streak, 10); streak++; }
+        else { score = Math.max(0, score - 5); streak = 0; }
+        tick(); round();
+      };
+    });
+  };
+  const begin = () => {
+    countdown(60, remaining => {
+      time = remaining;
+      tick();
+    }, () => finish("stroop", score, score + " pts"));
+    round();
+  };
+
+  // Learn the palette before the clock starts. Several colours only appear at
+  // higher levels, so the set you are being asked to name changes under you.
+  tick();
+  arena().innerHTML = `
+    <h3 class="key-title">Colour key — Lv ${L}</h3>
+    <div class="muted">The ${COLORS.length} colours in play this level. During the drill, tap the
+      <b>ink colour</b> and ignore the word.</div>
+    ${keyGrid()}
+    <div class="muted">You can reopen this any time — it pauses the clock.</div>
+    <button class="big" id="stroop-start">Start</button>`;
+  $("#stroop-start").onclick = begin;
+  $("#stroop-start").focus({ preventScroll: true });
+}
+
+/* ---------- SEQUENCE ---------- */
+function seq() {
+  const L = gd("seq").level;
+  const SPEED = P.seqSpeed(L), LIT = Math.round(SPEED * 0.55);
+  // Higher levels START at a longer sequence, so "attempt - 1" credited the
+  // player with lengths they never actually reproduced (fail on the first tile
+  // at Lv 9 and it recorded 4). Only count sequences genuinely completed.
+  let sequence = [], attempt = 0, phase = "idle", completedLength = 0;
+  const draw = () => {
+    arena().innerHTML = `
+      <div class="muted" id="seqmsg" aria-live="polite">Watch the pattern…</div>
+      <div class="seq-grid">${Array.from({length: 9}, (_, i) =>
+        `<button type="button" class="seq-cell" data-i="${i}" aria-label="Sequence tile ${i + 1}" disabled></button>`).join("")}</div>`;
+  };
+  const cells = () => arena().querySelectorAll(".seq-cell");
+  const disableCells = disabled => cells().forEach(cell => { cell.disabled = disabled; });
+  const flash = (i, cls = "lit", ms = LIT) => {
+    const c = cells()[i];
+    if (!c) return;
+    c.classList.add(cls);
+    later(() => c.classList.remove(cls), ms);
+  };
+  const playback = () => {
+    phase = "watching";
+    attempt = sequence.length;
+    stats().innerHTML = `<span>Lv <b>${L}</b></span><span>Length <b>${attempt}</b></span>`;
+    $("#seqmsg").textContent = "Watch the pattern…";
+    disableCells(true);
+    sequence.forEach((v, idx) => later(() => flash(v), SPEED * idx + 500));
+    later(listen, SPEED * sequence.length + 600);
+  };
+  const listen = () => {
+    phase = "listening";
+    $("#seqmsg").textContent = "Your turn — repeat it!";
+    let pos = 0;
+    cells().forEach(c => {
+      c.disabled = false;
+      c.onclick = () => {
+        if (phase !== "listening") return;
+        const i = +c.dataset.i;
+        if (i === sequence[pos]) {
+          flash(i, "lit", 200);
+          pos++;
+          if (pos === sequence.length) {
+            phase = "transition";
+            completedLength = sequence.length;   // genuinely reproduced
+            disableCells(true);
+            sequence.push(Math.random() * 9 | 0);
+            later(playback, 700);
+          }
+        } else {
+          phase = "finished";
+          disableCells(true);
+          flash(i, "err", 500);
+          const reached = completedLength;
+          later(() => finish("seq", reached, "Length " + reached), 700);
+        }
+      };
+    });
+  };
+  draw();
+  sequence = Array.from({ length: P.seqStart(L) }, () => Math.random() * 9 | 0);
+  later(playback, 400);
+}
+
+/* ---------- MATH ---------- */
+function math() {
+  const L = gd("math").level;
+  let score = 0, time = 60, streak = 0, answer;
+  const ri = n => Math.random() * n | 0;
+  const tick = () => {
+    stats().innerHTML = `<span>Lv <b>${L}</b></span><span>Score <b>${score}</b></span><span>Streak <b>${streak}</b></span><span>Time <b>${time}s</b></span>`;
+  };
+  const makeQ = () => {
+    const addMax = 30 + 25 * L;
+    const kinds = ["add", "sub"];
+    if (L >= 2) kinds.push("mul", "mul");
+    if (L >= 4) kinds.push("div", "div");
+    if (L >= 6) kinds.push("two", "two");
+    const k = kinds[ri(kinds.length)];
+    if (k === "add") { const a = 10 + ri(addMax), b = 10 + ri(addMax); answer = a + b; return `${a} + ${b}`; }
+    if (k === "sub") { const a = 20 + ri(addMax), b = ri(a); answer = a - b; return `${a} − ${b}`; }
+    if (k === "mul") { const m = 6 + L; const a = 3 + ri(m), b = 3 + ri(m); answer = a * b; return `${a} × ${b}`; }
+    if (k === "div") { const m = 4 + L; const b = 3 + ri(m), q = 3 + ri(m); answer = q; return `${b * q} ÷ ${b}`; }
+    const a = 5 + ri(30 + 5 * L), c = 2 + ri(8);
+    if (Math.random() < 0.5) {
+      const b = 5 + ri(20);
+      answer = a + b * c; return `${a} + ${b} × ${c}`;
+    }
+    const product = a * c, b = 2 + ri(Math.min(20, product - 1));
+    answer = product - b; return `${a} × ${c} − ${b}`;
+  };
+  // Build the input ONCE for the whole session. Rebuilding it per question (or
+  // disabling it while focused) blurs the field, which makes Android tear down
+  // the soft keyboard and resize the viewport — once per answer, mid-drill.
+  arena().innerHTML = `
+    <div class="math-q" id="math-q"></div>
+    <form class="math-form" id="math-form">
+      <input class="answer" id="ans" type="number" inputmode="numeric" enterkeyhint="done"
+        autocomplete="off" spellcheck="false" aria-label="Answer">
+      <button type="submit" id="math-submit">Submit</button>
+    </form>
+    <div class="feedback" id="fb" aria-live="polite"></div>`;
+  const qEl = $("#math-q"), input = $("#ans"), fb = $("#fb");
+  let accepting = true;
+  const gen = () => {
+    qEl.textContent = makeQ() + " = ?";
+    input.value = "";
+    accepting = true;
+  };
+  $("#math-form").onsubmit = event => {
+    event.preventDefault();
+    if (!accepting || input.value === "") return;
+    accepting = false;                       // guards double-submit without blurring
+    if (+input.value === answer) {
+      score += 10 + Math.min(streak * 2, 20); streak++;
+      fb.textContent = "✓ Correct"; fb.className = "feedback good";
+      tick(); later(gen, 250);
+    } else {
+      score = Math.max(0, score - 5); streak = 0;
+      fb.textContent = "✗ It was " + answer; fb.className = "feedback bad";
+      tick(); later(gen, 900);
+    }
+  };
+  input.focus();
+  countdown(60, remaining => {
+    time = remaining;
+    tick();
+  }, () => finish("math", score, score + " pts"));
+  gen();
+}
+
+/* ---------- SCHULTE ---------- */
+function schulte() {
+  const L = gd("schulte").level;
+  const SIZE = P.schulteSize(L), CELLS = SIZE * SIZE;
+  const px = SIZE <= 4 ? 76 : SIZE === 5 ? 64 : SIZE === 6 ? 54 : 46;
+  const fs = SIZE <= 5 ? "1.25rem" : "1rem";
+  const nums = shuffled(Array.from({length: CELLS}, (_, i) => i + 1));
+  let next = 1, start = null, clock = null;
+  const tick = () => {
+    const t = start !== null ? ((activeNow() - start) / 1000).toFixed(1) : "0.0";
+    stats().innerHTML = `<span>Lv <b>${L}</b></span><span>Grid <b>${SIZE}×${SIZE}</b></span><span>Find <b>${next}</b></span><span>Time <b>${t}s</b></span>`;
+  };
+  arena().innerHTML = `
+    <div class="muted">Tap 1 → ${CELLS} in order. Timer starts on your first tap. Target: ${GAME("schulte").targetText(L)}</div>
+    <div class="schulte-grid" style="--grid-size:${SIZE};--grid-max:${SIZE * px + (SIZE - 1) * 7}px;--cell-height:${px}px">
+      ${nums.map(n => `<button type="button" data-n="${n}" style="font-size:${fs}" aria-label="Number ${n}">${n}</button>`).join("")}
+    </div>`;
+  arena().querySelectorAll(".schulte-grid button").forEach(btn => {
+    btn.onclick = () => {
+      if (+btn.dataset.n !== next) { btn.style.borderColor = "var(--bad)"; later(() => btn.style.borderColor = "", 300); return; }
+      if (next === 1) { start = activeNow(); clock = every(tick, 100); }
+      btn.classList.add("done");
+      btn.disabled = true;
+      next++;
+      tick();
+      if (next > CELLS) {
+        cancelTimer(clock);
+        const secs = (activeNow() - start) / 1000;
+        const perCell = +(secs / CELLS).toFixed(2);
+        finish("schulte", perCell, perCell + " s/cell");
+      }
+    };
+  });
+  tick();
+}
+
+/* ---------- REACTION ---------- */
+function react() {
+  const L = gd("react").level;
+  const DECOY = P.reactDecoy(L), WINDOW = P.reactWindow(L);
+  const results = [];
+  const TRIES = 5;
+  // Flat, level-independent penalty. Deriving it from the tap window made a
+  // mistake cost MORE at Lv 5 than at Lv 10, and a single lapse in a 5-trial
+  // mean put the level-up target out of reach at every level.
+  const MISS_PENALTY = 900;
+  const run = () => {
+    stats().innerHTML = `<span>Lv <b>${L}</b></span><span>Try <b>${results.length + 1}/${TRIES}</b></span>` +
+      (results.length ? `<span>Median <b>${[...results].sort((a,b)=>a-b)[Math.floor((results.length - 1) / 2)]}ms</b></span>` : "");
+    arena().innerHTML = `<button type="button" class="react-pad wait" id="pad" aria-live="polite">Wait for green…</button>
+      <div class="muted">Tap on <b>green</b> only.${DECOY ? " Red flashes are decoys — don't touch!" : ""}${WINDOW < Infinity ? ` Tap within ${WINDOW}ms or it's a miss.` : ""}</div>`;
+    const pad = $("#pad");
+    // "arming": a tap left over from the previous try must not be scored as a
+    // too-early miss on this one. The green light never arrives before 1200ms,
+    // so this grace window cannot swallow a real answer.
+    let state = "arming", goAt = null;
+    later(() => { if (state === "arming") state = "wait"; }, 350);
+    const completeAttempt = (value, message) => {
+      if (state === "dead") return;
+      state = "dead";
+      results.push(value);
+      pad.classList.remove("wait", "go", "no");
+      pad.textContent = message;
+      if (results.length >= TRIES) {
+        // Median, not mean: reaction times are right-skewed and one lapse
+        // should not define the session (standard practice in RT research).
+        const sorted = [...results].sort((a, b) => a - b);
+        const median = sorted[Math.floor(TRIES / 2)];
+        later(() => finish("react", median, median + " ms"), 700);
+      } else {
+        later(run, 900);
+      }
+    };
+    const schedule = () => {
+      const delay = 1200 + Math.random() * 2200;
+      later(() => {
+        if (state !== "wait") return;
+        if (Math.random() < DECOY) {
+          state = "no";
+          pad.classList.remove("wait"); pad.classList.add("no");
+          pad.textContent = "🚫 DON'T TAP";
+          later(() => {
+            if (state !== "no") return;
+            state = "wait";
+            pad.classList.remove("no"); pad.classList.add("wait");
+            pad.textContent = "Wait for green…";
+            schedule();
+          }, 650);
+        } else {
+          state = "go";
+          pad.classList.remove("wait"); pad.classList.add("go");
+          pad.textContent = "TAP NOW!";
+          goAt = activeNow();
+          if (WINDOW < Infinity) later(() => {
+            if (state !== "go") return;
+            completeAttempt(MISS_PENALTY, `Too slow · ${MISS_PENALTY} ms penalty`);
+          }, WINDOW);
+        }
+      }, delay);
+    };
+    const handleTap = () => {
+      if (state === "go") {
+        const ms = Math.round(activeNow() - goAt);
+        if (WINDOW < Infinity && ms > WINDOW) {
+          completeAttempt(MISS_PENALTY, `Too slow · ${MISS_PENALTY} ms penalty`);
+        } else {
+          completeAttempt(ms, ms + " ms");
+        }
+      } else if (state === "no") {
+        completeAttempt(MISS_PENALTY, `Decoy tap · ${MISS_PENALTY} ms penalty`);
+      } else if (state === "wait") {
+        completeAttempt(MISS_PENALTY, `Too early · ${MISS_PENALTY} ms penalty`);
+      }
+    };
+    pad.onpointerdown = event => {
+      event.preventDefault();
+      handleTap();
+    };
+    pad.onclick = handleTap;
+    schedule();
+  };
+  run();
+}
+
+/* ---------- PROGRESS VIEW ---------- */
+function showProgress(activeId) {
+  enterStage();
+  stats().innerHTML = "";
+  const id = activeId && GAME(activeId) ? activeId : (GAMES.find(g => gd(g.id).history.length) || GAMES[0]).id;
+  const game = GAME(id), rec = gd(id), H = rec.history;
+
+  const tabs = `<div class="prog-tabs" role="group" aria-label="Choose a drill">${GAMES.map(g =>
+    `<button class="${g.id === id ? "on" : ""}" aria-pressed="${g.id === id}" onclick="showProgress('${g.id}')">${g.emoji} ${g.name}</button>`).join("")}</div>`;
+
+  if (!H.length) {
+    arena().innerHTML = `${tabs}
+      <div class="muted" style="margin-top:30px">No sessions yet for <b>${game.name}</b>.<br>Finish a session and your chart starts here.</div>
+      <button class="big" onclick="startGame('${id}')">Play ${game.name}</button>`;
+    return;
+  }
+
+  // Compare like with like: the index already accounts for the level each
+  // session was played at, so "first vs latest" is meaningful across level-ups.
+  const firstIdx = scoreIndex(id, H[0].score, H[0].level);
+  const lastIdx = scoreIndex(id, H[H.length - 1].score, H[H.length - 1].level);
+  const last = H[H.length - 1].score;
+  const diff = firstIdx === null || lastIdx === null ? 0 : lastIdx - firstIdx;
+  const deltaHtml = H.length < 2
+    ? `<div class="delta" style="color:var(--muted)">first session</div>`
+    : `<div class="delta" style="color:${diff === 0 ? "var(--muted)" : diff > 0 ? "var(--delta-good)" : "var(--delta-bad)"}">${diff > 0 ? "▲" : diff < 0 ? "▼" : "↔"} ${(diff > 0 ? "+" : "") + diff} vs first session</div>`;
+
+  arena().innerHTML = `
+    ${tabs}
+    <div class="tiles">
+      <div class="tile"><div class="lab">Current level</div><div class="val">Lv ${rec.level}</div></div>
+      <div class="tile"><div class="lab">Peak</div><div class="val">${peakIndex(id, H)}<span style="font-size:.8rem;color:var(--muted)">% of target</span></div></div>
+      <div class="tile"><div class="lab">Sessions</div><div class="val">${rec.sessions}</div></div>
+      <div class="tile"><div class="lab">Latest</div><div class="val">${lastIdx === null ? "—" : lastIdx}<span style="font-size:.8rem;color:var(--muted)">%</span></div>${deltaHtml}</div>
+    </div>
+    <div class="chartbox" id="chartbox">
+      <h4>${game.name} — performance over time</h4>
+      <div class="sub">100% = that level's target · raw ${fmtScore(id, last)} ${game.unit} at Lv ${H[H.length - 1].level} · ${rec.level === MAXLV ? "max-level" : "next"} target ${game.targetText(rec.level)}</div>
+    </div>
+    <table class="histtable" id="histtable"></table>`;
+
+  drawChart(id, $("#chartbox"));
+  drawTable(id, $("#histtable"));
+}
+
+function drawTable(id, table) {
+  const game = GAME(id), H = gd(id).history.slice(-8).reverse();
+  table.textContent = "";
+  const caption = document.createElement("caption");
+  caption.textContent = "Eight most recent sessions";
+  caption.className = "sr-only";
+  table.appendChild(caption);
+  const thead = document.createElement("thead");
+  const hr = document.createElement("tr");
+  ["Date", "Score (" + game.unit + ")", "Lv", "% of target"].forEach(t => {
+    const th = document.createElement("th"); th.textContent = t; th.scope = "col"; hr.appendChild(th);
+  });
+  thead.appendChild(hr); table.appendChild(thead);
+  const tbody = document.createElement("tbody");
+  H.forEach(h => {
+    const tr = document.createElement("tr");
+    const d = document.createElement("td");
+    d.textContent = new Date(h.t).toLocaleDateString(undefined, { day: "2-digit", month: "short" }) +
+      " " + new Date(h.t).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+    const s = document.createElement("td"); s.textContent = fmtScore(id, h.score); s.className = "num";
+    const l = document.createElement("td"); l.textContent = h.level;
+    const idx = scoreIndex(id, h.score, h.level);
+    const p = document.createElement("td"); p.textContent = idx === null ? "—" : idx + "%"; p.className = "num";
+    tr.append(d, s, l, p); tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+}
+
+function niceTicks(min, max, n = 4, integer = false) {
+  if (min === max) { min -= 1; max += 1; }
+  const span = max - min, step0 = span / n;
+  const mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  let step = [1, 2, 5, 10].map(m => m * mag).find(s => span / s <= n + 0.5) || 10 * mag;
+  if (integer) step = Math.max(1, step);
+  const lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step;
+  const ticks = [];
+  for (let v = lo; v <= hi + 1e-9; v += step) ticks.push(+v.toFixed(10));
+  return { lo, hi, ticks };
+}
+
+function drawChart(id, box) {
+  const game = GAME(id), fullH = gd(id).history;
+  // Plot the level-normalised index, not the raw score — see scoreIndex().
+  const H = fullH.slice(-CHART_LIMIT)
+    .map(h => ({ ...h, v: scoreIndex(id, h.score, h.level) }))
+    .filter(h => h.v !== null);
+  if (!H.length) return;
+
+  // The viewBox must track the real rendered width or everything is painted at
+  // ~half size on a phone (640-wide art in a ~314px box => 5px axis labels).
+  const cssW = Math.max(240, Math.round(box.clientWidth || 640));
+  const W = Math.min(640, cssW);
+  const HT = W < 420 ? 300 : 260;
+  const padL = W < 420 ? 34 : 46, padR = 14, padT = 16, padB = 30;
+  const iw = W - padL - padR, ih = HT - padT - padB;
+
+  let vmin = Infinity, vmax = -Infinity;
+  H.forEach(item => { vmin = Math.min(vmin, item.v); vmax = Math.max(vmax, item.v); });
+  // Always keep the 100% target line in frame — it is the thing to beat.
+  vmin = Math.min(vmin, 100); vmax = Math.max(vmax, 100);
+  const pad = (vmax - vmin) * 0.15 || 10;
+  const { lo, hi, ticks } = niceTicks(Math.max(0, vmin - pad), vmax + pad, 4, true);
+
+  // Space points by real elapsed time so a training lapse actually shows as a
+  // gap. Same-instant/single-session data falls back to even spacing.
+  const t0 = H[0].t, tSpan = H[H.length - 1].t - t0;
+  const X = i => H.length === 1 ? padL + iw / 2
+    : tSpan > 0 ? padL + iw * (H[i].t - t0) / tSpan
+    : padL + iw * i / (H.length - 1);
+  const Y = v => padT + ih * (1 - (v - lo) / (hi - lo));
+
+  const grid = ticks.map(v =>
+    `<line x1="${padL}" y1="${Y(v)}" x2="${W - padR}" y2="${Y(v)}" stroke="var(--grid)" stroke-width="1"/>
+     <text x="${padL - 6}" y="${Y(v) + 3.5}" text-anchor="end" font-size="11" fill="var(--muted)" style="font-variant-numeric:tabular-nums">${Math.round(v)}</text>`).join("");
+
+  const targetLine = (lo <= 100 && hi >= 100)
+    ? `<line x1="${padL}" y1="${Y(100)}" x2="${W - padR}" y2="${Y(100)}" stroke="var(--delta-good)" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.85"/>
+       <text x="${W - padR}" y="${Y(100) - 5}" text-anchor="end" font-size="10.5" fill="var(--delta-good)">level target</text>` : "";
+
+  const maxLabels = W < 420 ? 3 : 5;
+  const stride = Math.max(1, Math.ceil(H.length / maxLabels));
+  const xlab = H.map((h, i) => ({ h, i }))
+    .filter(({ i }) => i === 0 || i === H.length - 1 || i % stride === 0)
+    .map(({ h, i }) =>
+      `<text x="${X(i)}" y="${HT - 8}" text-anchor="${i === 0 ? "start" : i === H.length - 1 ? "end" : "middle"}" font-size="11" fill="var(--muted)">${new Date(h.t).toLocaleDateString(undefined, { day: "2-digit", month: "short" })}</text>`).join("");
+
+  const pts = H.map((h, i) => `${X(i)},${Y(h.v)}`).join(" ");
+  const line = H.length > 1 ? `<polyline points="${pts}" fill="none" stroke="var(--series1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : "";
+  const area = H.length > 1 ? `<polygon points="${padL},${Y(lo)} ${pts} ${X(H.length - 1)},${Y(lo)}" fill="var(--series1)" opacity="0.1"/>` : "";
+  // Past ~40 sessions individual dots smear the trend line; keep the endpoint only.
+  const showDots = H.length <= 40;
+  const dots = H.map((h, i) => (showDots || i === H.length - 1)
+    ? `<circle cx="${X(i)}" cy="${Y(h.v)}" r="4.5" fill="var(--series1)" stroke="var(--panel)" stroke-width="2"/>` : "").join("");
+  const lastI = H.length - 1;
+  const endLabel = `<text x="${X(lastI)}" y="${Math.max(11, Y(H[lastI].v) - 10)}" text-anchor="end" font-size="12" font-weight="600" fill="var(--text)">${H[lastI].v}%</text>`;
+
+  box.insertAdjacentHTML("beforeend", `
+    <svg viewBox="0 0 ${W} ${HT}" tabindex="0" role="img" aria-label="${game.name}: performance against each level's target, ${H.length} sessions, latest ${H[lastI].v} percent">
+      ${grid}${targetLine}
+      <line x1="${padL}" y1="${padT + ih}" x2="${W - padR}" y2="${padT + ih}" stroke="var(--axis)" stroke-width="1"/>
+      ${xlab}${area}${line}${dots}${endLabel}
+      <line id="xhair" x1="0" y1="${padT}" x2="0" y2="${padT + ih}" stroke="var(--muted)" stroke-width="1" opacity="0"/>
+      <rect id="overlay" x="${padL - 10}" y="0" width="${iw + 20}" height="${HT}" fill="transparent" style="touch-action:none"/>
+    </svg>
+    <div class="tip" id="tip" role="status" aria-live="polite"></div>`);
+  if (fullH.length > H.length) {
+    const sub = box.querySelector(".sub");
+    sub.textContent += ` · showing latest ${H.length} of ${fullH.length}`;
+  }
+
+  const svg = box.querySelector("svg"), tip = box.querySelector("#tip"),
+        xhair = box.querySelector("#xhair"), overlay = box.querySelector("#overlay");
+  let focusIdx = -1;
+
+  const showTip = i => {
+    const h = H[i];
+    tip.textContent = "";
+    const v = document.createElement("div"); v.className = "v";
+    v.textContent = h.v + "% of target";
+    const s = document.createElement("div"); s.className = "s";
+    s.textContent = fmtScore(id, h.score) + " " + game.unit + " at Lv " + h.level + " · " +
+      new Date(h.t).toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" });
+    tip.append(v, s);
+    const r = svg.getBoundingClientRect(), boxRect = box.getBoundingClientRect();
+    const px = r.left - boxRect.left + X(i) * (r.width / W);
+    const py = r.top - boxRect.top + Y(h.v) * (r.height / HT);
+    tip.style.display = "block";
+    const tw = tip.offsetWidth;
+    tip.style.left = Math.min(Math.max(px - tw / 2, 0), Math.max(0, boxRect.width - tw)) + "px";
+    tip.style.top = Math.max(py - tip.offsetHeight - 14, 0) + "px";
+    xhair.setAttribute("x1", X(i)); xhair.setAttribute("x2", X(i));
+    xhair.setAttribute("opacity", "0.4");
+  };
+  const hideTip = () => { tip.style.display = "none"; xhair.setAttribute("opacity", "0"); };
+
+  // Nearest point by actual X — points are time-spaced, so index maths no longer works.
+  const nearest = clientX => {
+    const r = svg.getBoundingClientRect();
+    const mx = (clientX - r.left) * (W / r.width);
+    let best = 0, bestD = Infinity;
+    for (let i = 0; i < H.length; i++) {
+      const d = Math.abs(X(i) - mx);
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    return best;
+  };
+  // pointermove alone never fires for a tap, and pointerleave fires on finger
+  // lift — so on a phone the tooltip was unreachable. Handle down/move/up.
+  const track = e => { e.preventDefault(); focusIdx = nearest(e.clientX); showTip(focusIdx); };
+  overlay.addEventListener("pointerdown", e => { overlay.setPointerCapture(e.pointerId); track(e); });
+  overlay.addEventListener("pointermove", e => { if (e.pointerType === "mouse" || e.buttons) track(e); });
+  overlay.addEventListener("pointerup", e => { if (e.pointerType !== "mouse") later(hideTip, 2500); });
+  overlay.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hideTip(); });
+  svg.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") { focusIdx = Math.min(H.length - 1, focusIdx + 1); showTip(focusIdx); e.preventDefault(); }
+    if (e.key === "ArrowLeft") { focusIdx = Math.max(0, focusIdx - 1); showTip(focusIdx); e.preventDefault(); }
+    if (e.key === "Escape") { focusIdx = -1; hideTip(); }
+  });
+  svg.addEventListener("blur", hideTip);
+}
+
+/* ---------- backup / restore ----------
+   Progress lives only in this device's localStorage. Android auto-backup covers
+   the usual phone-to-phone case, but a manual copy is the only thing that
+   survives "clear data", a factory reset, or moving between the web and the app. */
+function showBackup() {
+  enterStage();
+  stats().innerHTML = "";
+  const payload = JSON.stringify(db);
+  arena().innerHTML = `
+    <h3 style="font-size:1.05rem">💾 Backup &amp; restore</h3>
+    <p class="muted" style="max-width:560px">Your scores are stored only on this device. Copy this text somewhere safe
+      (a note, an email to yourself) to move progress to another phone — or to get it back after a reset.</p>
+    <textarea id="bk" readonly aria-label="Backup data"></textarea>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <button id="bk-copy">📋 Copy backup</button>
+      <button class="ghost" id="bk-restore">↩️ Restore from pasted text</button>
+      <button class="ghost" onclick="goMenu()">Menu</button>
+    </div>
+    <div class="feedback" id="bk-msg" aria-live="polite"></div>`;
+  const area = $("#bk"), msg = $("#bk-msg");
+  area.value = payload;
+  $("#bk-copy").onclick = async () => {
+    area.removeAttribute("readonly");
+    area.select();
+    area.setSelectionRange(0, payload.length);
+    let ok = false;
+    try { await navigator.clipboard.writeText(payload); ok = true; }
+    catch (error) { try { ok = document.execCommand("copy"); } catch (fallbackError) { ok = false; } }
+    area.setAttribute("readonly", "");
+    msg.textContent = ok ? "✓ Copied to clipboard" : "Select the text above and copy it manually";
+    msg.className = ok ? "feedback good" : "feedback bad";
+  };
+  $("#bk-restore").onclick = () => {
+    area.removeAttribute("readonly");
+    if (!area.value.trim() || area.value === payload) {
+      msg.textContent = "Paste a backup into the box above first, then press Restore.";
+      msg.className = "feedback";
+      area.focus();
+      return;
+    }
+    let incoming;
+    try { incoming = JSON.parse(area.value); }
+    catch (error) {
+      msg.textContent = "✗ That is not a valid backup.";
+      msg.className = "feedback bad";
+      return;
+    }
+    const games = incoming && incoming.games && typeof incoming.games === "object" ? incoming.games : null;
+    if (!games) {
+      msg.textContent = "✗ That is not a valid backup.";
+      msg.className = "feedback bad";
+      return;
+    }
+    Object.keys(db.games).forEach(key => { delete db.games[key]; });
+    Object.keys(games).forEach(key => { db.games[key] = normalizeRecord(games[key], key); });
+    const saved = persist();
+    msg.textContent = saved ? "✓ Progress restored." : "Restored for this session, but saving failed.";
+    msg.className = saved ? "feedback good" : "feedback bad";
+    renderMenu();
+  };
+}
+
+/* Native lifecycle bridge: preserve active-time fairness while the app is hidden. */
+window.androidLifecycle = state => {
+  if (state === "pause") pauseTimers();
+  // Never un-pause behind an open colour key — that would run the question
+  // timer while the question itself is covered.
+  else if (state === "resume" && !keyPaused) resumeTimers();
+};
+document.addEventListener("visibilitychange", () => {
+  window.androidLifecycle(document.hidden ? "pause" : "resume");
+});
+
+/* Android hardware back: leave a game before leaving the app.
+   Returns true if the page consumed the press. */
+window.androidBack = () => {
+  if ($("#stage").classList.contains("active")) { goMenu(); return true; }
+  return false;
+};
+
+if (!storageAvailable) showStorageWarning("Progress cannot be saved right now. This session will still work.");
+else if (storageWasReset) showStorageWarning("Previous progress data was unreadable and has been reset.");
+renderMenu();
+</script>
+</body>
+</html>

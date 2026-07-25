@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 108 108" role="img" aria-labelledby="title desc">
+  <title id="title">Brain Gym neural lift icon</title>
+  <desc id="desc">A two-tone brain joined by a mint upward arrow on a deep indigo background.</desc>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="72%">
+      <stop offset="0" stop-color="#263667"/>
+      <stop offset=".48" stop-color="#192345"/>
+      <stop offset="1" stop-color="#0F1220"/>
+    </radialGradient>
+  </defs>
+  <rect width="108" height="108" fill="url(#bg)"/>
+
+  <path fill="#6C8CFF" d="M50 24C45 20 38 21 34 26C29 25 24 29 25 36C21 39 21 46 25 51C21 56 23 63 29 67C27 73 32 79 39 79C42 85 49 86 52 80V30C52 27 51 25 50 24Z"/>
+  <path fill="#6C8CFF" d="M58 24C63 20 70 21 74 26C79 25 84 29 83 36C87 39 87 46 83 51C87 56 85 63 79 67C81 73 76 79 69 79C66 85 59 86 56 80V30C56 27 57 25 58 24Z"/>
+
+  <path fill="#DDE4FF" fill-opacity=".92" d="M28 64C32 59 39 59 44 63C49 67 51 73 52 80C49 86 42 84 39 79C33 80 28 75 28 69C27 67 27 65 28 64Z"/>
+  <path fill="#DDE4FF" fill-opacity=".92" d="M80 64C76 59 69 59 64 63C59 67 57 73 56 80C59 86 66 84 69 79C75 80 80 75 80 69C81 67 81 65 80 64Z"/>
+
+  <g fill="#11172D">
+    <path d="M27 37C33 33 40 35 43 41C38 38 33 39 29 44Z"/>
+    <path d="M81 37C75 33 68 35 65 41C70 38 75 39 79 44Z"/>
+    <path d="M25 54C31 51 38 53 42 59C36 56 31 58 28 62Z"/>
+    <path d="M83 54C77 51 70 53 66 59C72 56 77 58 80 62Z"/>
+    <path d="M31 70C37 66 44 68 47 74C42 71 37 73 35 78Z"/>
+    <path d="M77 70C71 66 64 68 61 74C66 71 71 73 73 78Z"/>
+  </g>
+
+  <path fill="#48E0A4" stroke="#0F1220" stroke-width="2" stroke-linejoin="round"
+        d="M54 39L72 61L64 67L58 59V73H50V59L44 67L36 61Z"/>
+</svg>

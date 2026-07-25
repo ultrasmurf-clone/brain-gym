@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Broad mirrored lobes stay inside the adaptive-icon safe zone. -->
+    <path
+        android:fillColor="#6C8CFF"
+        android:pathData="M50,24 C45,20 38,21 34,26 C29,25 24,29 25,36 C21,39 21,46 25,51 C21,56 23,63 29,67 C27,73 32,79 39,79 C42,85 49,86 52,80 L52,30 C52,27 51,25 50,24 Z" />
+    <path
+        android:fillColor="#6C8CFF"
+        android:pathData="M58,24 C63,20 70,21 74,26 C79,25 84,29 83,36 C87,39 87,46 83,51 C87,56 85,63 79,67 C81,73 76,79 69,79 C66,85 59,86 56,80 L56,30 C56,27 57,25 58,24 Z" />
+
+    <!-- Soft lower-lobe highlights add depth without tiny detail. -->
+    <path
+        android:fillColor="#DDE4FF"
+        android:fillAlpha="0.92"
+        android:pathData="M28,64 C32,59 39,59 44,63 C49,67 51,73 52,80 C49,86 42,84 39,79 C33,80 28,75 28,69 C27,67 27,65 28,64 Z" />
+    <path
+        android:fillColor="#DDE4FF"
+        android:fillAlpha="0.92"
+        android:pathData="M80,64 C76,59 69,59 64,63 C59,67 57,73 56,80 C59,86 66,84 69,79 C75,80 80,75 80,69 C81,67 81,65 80,64 Z" />
+
+    <!-- A few large folds remain legible at launcher size. -->
+    <path
+        android:fillColor="#11172D"
+        android:pathData="M27,37 C33,33 40,35 43,41 C38,38 33,39 29,44 Z" />
+    <path
+        android:fillColor="#11172D"
+        android:pathData="M81,37 C75,33 68,35 65,41 C70,38 75,39 79,44 Z" />
+    <path
+        android:fillColor="#11172D"
+        android:pathData="M25,54 C31,51 38,53 42,59 C36,56 31,58 28,62 Z" />
+    <path
+        android:fillColor="#11172D"
+        android:pathData="M83,54 C77,51 70,53 66,59 C72,56 77,58 80,62 Z" />
+    <path
+        android:fillColor="#11172D"
+        android:pathData="M31,70 C37,66 44,68 47,74 C42,71 37,73 35,78 Z" />
+    <path
+        android:fillColor="#11172D"
+        android:pathData="M77,70 C71,66 64,68 61,74 C66,71 71,73 73,78 Z" />
+
+    <!-- Upward arrow: effort, progression, and a visual bridge between hemispheres. -->
+    <path
+        android:fillColor="#48E0A4"
+        android:strokeColor="#0F1220"
+        android:strokeWidth="2"
+        android:strokeLineJoin="round"
+        android:pathData="M54,39 L72,61 L64,67 L58,59 L58,73 L50,73 L50,59 L44,67 L36,61 Z" />
+</vector>
