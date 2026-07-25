@@ -5,8 +5,10 @@ Five brain-training drills that get harder as you do. One self-contained
 
 ## Play
 
-- **On a phone or desktop:** open the GitHub Pages link for this repo, then use
-  your browser's **Add to Home Screen** to launch it fullscreen like an app.
+### ▶️ [ultrasmurf-clone.github.io/brain-gym](https://ultrasmurf-clone.github.io/brain-gym/)
+
+- **On a phone:** open that link, then **Share → Add to Home Screen** to launch
+  it fullscreen like a native app.
 - **On Android:** build the APK (see [`android/README.md`](android/README.md)).
 - **Anywhere else:** download `index.html` and open it in any browser.
 
