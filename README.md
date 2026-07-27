@@ -29,6 +29,32 @@ Five brain-training drills that get harder as you do. One self-contained
 Each has ten levels. Beat the level's target and it steps up; struggle and it
 eases off, so the difficulty tracks your current ability.
 
+## 🎯 Coached workout — train the weakest link
+
+Left alone, most people grind the drill they are already good at. **Coached
+workout** picks for you, with one objective: **bring all five drills to the same
+level.**
+
+Each round it ranks the drills and starts the one holding the set back:
+
+| Signal | Weight | Why |
+|---|---|---|
+| Levels behind the strongest drill | **100 per level** | dominant — this is the goal |
+| Never trained | 60 | an untrained drill is the biggest gap of all |
+| Least recently trained | 0–32 (by rank) | rotates fairly once levels are even |
+| Just played | −45 | vary the work… |
+
+…but the repeat penalty is smaller than a single level of gap, so a drill that
+is *still* behind after a session is deliberately served again rather than
+skipped for the sake of variety.
+
+Finish a drill and **Next exercise →** re-ranks and picks again, so you can keep
+going without choosing. The level bars at the top show the current spread, and
+the goal is simply to flatten them.
+
+Simulated over 120 coached sessions from a lopsided start (Lv 8 / 6 / 1 / 4 / 2),
+the spread closes from 7 to 0 and every drill gets trained.
+
 ## Progress is measured against the level, not the raw score
 
 Raw scores are **not comparable across levels** — a 7×7 Schulte table and a 4×4
