@@ -298,6 +298,68 @@
   body.in-stage h1, body.in-stage .tagline { display: none; }
   #arena:focus { outline: none; }
 
+  /* Dual N-Back */
+  .nb-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    width: min(100%, 270px, 46vh);
+  }
+  .nb-cell {
+    aspect-ratio: 1; border-radius: 12px; background: var(--panel2);
+    border: 1px solid #39406b; display: flex; align-items: center; justify-content: center;
+    transition: background .08s;
+  }
+  .nb-cell.lit { background: var(--accent); border-color: var(--accent); }
+  .nb-letter { font-size: 1.6rem; font-weight: 800; color: #fff; }
+  .nb-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .nb-btn {
+    background: var(--panel2); color: var(--text); border: 1px solid #39406b;
+    min-width: 132px; padding: 13px 18px;
+  }
+  .nb-btn.armed { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .nb-btn.good { background: #1f7a4d; border-color: #1f7a4d; color: #fff; }
+  .nb-btn.bad { background: #a91e3c; border-color: #a91e3c; color: #fff; }
+
+  /* Trail Making */
+  .trail-grid {
+    display: grid; grid-template-columns: repeat(var(--cols), 1fr);
+    gap: clamp(4px, 1.4vw, 8px); width: 100%; max-width: min(420px, 94vw, 56vh);
+  }
+  .trail-grid button {
+    /* min-height:0 is required — the global 48px touch-target floor on `button`
+       otherwise overrides aspect-ratio and stretches these cells out of square. */
+    aspect-ratio: 1; min-height: 0; padding: 0; font-weight: 700; font-size: clamp(.85rem, 3.6vw, 1.15rem);
+    background: var(--panel2); color: var(--text); border: 1px solid #39406b;
+  }
+  .trail-grid button.done { opacity: .22; pointer-events: none; }
+  .trail-grid button.wrong { background: var(--bad); border-color: var(--bad); color: #fff; }
+
+  /* Reverse Digits */
+  .dg-show { font-size: 3.4rem; font-weight: 800; min-height: 4rem; line-height: 1; font-variant-numeric: tabular-nums; }
+  .dg-slots { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; min-height: 40px; }
+  .dg-slot {
+    width: 32px; height: 40px; border-radius: 8px; background: var(--panel2);
+    border: 1px solid #39406b; display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .dg-slot.filled { border-color: var(--accent); }
+  .dg-pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: min(100%, 330px); }
+  .dg-pad button {
+    /* Keeps the 48px touch target in portrait, but lets the landscape rule
+       shrink it — the global `button` min-height would otherwise pin it. */
+    padding: 0; height: 48px; min-height: 0; font-size: 1.15rem; font-weight: 700;
+    background: var(--panel2); color: var(--text); border: 1px solid #39406b;
+  }
+  .dg-pad button.dg-back { grid-column: span 5; height: 42px; font-size: 1rem; }
+
+  /* Mental Rotation */
+  .rot-pair { display: flex; align-items: center; gap: clamp(8px, 3vw, 20px); }
+  .rot-box {
+    width: min(38vw, 150px, 26vh); aspect-ratio: 1;
+    background: var(--panel2); border: 1px solid #39406b; border-radius: 12px; padding: 6px;
+  }
+  .rot-svg { width: 100%; height: 100%; display: block; }
+  .rot-vs { color: var(--muted); font-size: .8rem; letter-spacing: 1px; }
+
   /* Coach: the level-balance readout. The whole point of the mode is closing
      the gap between drills, so the spread has to be visible at a glance. */
   .bal { display: flex; flex-direction: column; gap: 7px; width: 100%; max-width: 420px; }
@@ -366,6 +428,15 @@
     button.big { padding: 9px 18px; font-size: 1rem; }
     .math-q { font-size: 1.8rem; }
     textarea#bk { min-height: 70px; }
+    .nb-grid { width: min(100%, 190px, 38vh); gap: 6px; }
+    .nb-letter { font-size: 1.2rem; }
+    .nb-btn { min-width: 108px; padding: 9px 14px; font-size: .85rem; }
+    .dg-show { font-size: 2.1rem; min-height: 2.5rem; }
+    .dg-slot { width: 26px; height: 32px; font-size: 1rem; }
+    .dg-pad { width: min(100%, 300px); gap: 6px; }
+    .dg-pad button { height: 36px; font-size: 1rem; }
+    .dg-pad button.dg-back { height: 30px; font-size: .9rem; }
+    .rot-box { width: min(30vw, 118px, 40vh); }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -397,7 +468,8 @@
       <p><b>Overload drives adaptation.</b> The leading framework of brain plasticity (<a href="https://www.semanticscholar.org/paper/A-theoretical-framework-for-the-study-of-adult-L%C3%B6vd%C3%A9n-B%C3%A4ckman/e5f2589e424ddee4cd4bb5bfb441c2e1f028481d">Lövdén et al. 2010, <i>Psychological Bulletin</i></a>) says the brain only rewires when there's a sustained <b>mismatch between demand and your current capacity</b> — exactly like muscle. Too easy = no stimulus. That's why every drill here adapts: it keeps you just above your comfort zone.</p>
       <p><b>Adaptive training shows dose-dependent gains.</b> The landmark <a href="https://www.pnas.org/doi/10.1073/pnas.0801268105">Jaeggi et al. 2008 (<i>PNAS</i>)</a> study trained working memory with a task that got harder as you improved — more sessions, bigger gains.</p>
       <p><b>Gains can last a decade.</b> In the 2,800-person ACTIVE trial, ten sessions of adaptive speed-of-processing training still showed benefits <a href="https://agsjournals.onlinelibrary.wiley.com/doi/abs/10.1111/jgs.12607">10 years later (Rebok et al. 2014)</a>, and follow-ups link it to a ~25% lower dementia incidence over 20 years (<a href="https://www.hopkinsmedicine.org/news/newsroom/news-releases/2026/02/cognitive-speed-training-linked-to-lower-dementia-incidence-up-to-20-years-later">Johns Hopkins, 2026</a>).</p>
-      <p><b>Honest caveat:</b> whether gains transfer far beyond the trained skills is <a href="https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0063614">still debated</a>. What's reliable: you get better at what you train, and consistency beats intensity — same as the gym. Short daily sessions win.</p>
+      <p><b>Cover the whole muscle group.</b> The standard model of executive function (<a href="https://www.semanticscholar.org/paper/The-Unity-and-Diversity-of-Executive-Functions-and-Miyake-Friedman/086a7d7e8315ce3d25e1a2a7a2602b1d2c60eb7a">Miyake et al. 2000</a>) separates three abilities: <b>inhibition</b>, <b>updating</b> and <b>shifting</b>. They're related but distinct, so training one doesn't cover the others — which is why this app has a drill for each: Stroop, Dual N-Back and Trail Making. The coached workout keeps them advancing together.</p>
+      <p><b>Honest caveat:</b> whether gains transfer far beyond the trained skills is <a href="https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0063614">still debated</a>, and a <a href="https://link.springer.com/article/10.3758/s13423-016-1217-0">meta-analysis of n-back training</a> found much of the gain is specific to the trained task. More drills broaden what you train; they don't multiply general ability. What's reliable: you get better at what you train, and consistency beats intensity — same as the gym. Short daily sessions win.</p>
     </div>
   </details>
 
@@ -590,6 +662,14 @@ const GAMES = [
     up: (s,L) => s <= T.schulte(L), down: (s,L) => s > 3.0, targetText: L => "≤ " + T.schulte(L).toFixed(2) + " s/cell" },
   { id: "react",   emoji: "⚡", name: "Reaction Time",   desc: "Tap on green. Higher levels: red decoys and shrinking tap windows.", unit: "ms", lowerBetter: true,
     up: (s,L) => s <= T.react(L), down: (s,L) => s > 900, targetText: L => "median ≤ " + T.react(L) + " ms" },
+  { id: "nback",   emoji: "🧩", name: "Dual N-Back",     desc: "Flag when position or letter repeats from N steps back. Higher levels: bigger N.", unit: "% acc",
+    up: (s,L) => s >= T.nback(L), down: (s,L) => s < T.nback(L) / 2, targetText: L => T.nback(L) + "% accuracy" },
+  { id: "trails",  emoji: "🔀", name: "Trail Making",    desc: "Alternate 1→A→2→B→3→C… Higher levels: more pairs, tighter times.", unit: "s/step", lowerBetter: true,
+    up: (s,L) => s <= T.trails(L), down: (s,L) => s > 3.5, targetText: L => "≤ " + T.trails(L).toFixed(2) + " s/step" },
+  { id: "digits",  emoji: "🔟", name: "Reverse Digits",  desc: "Recall the digits backwards. Higher levels: longer starts, faster display.", unit: "span",
+    up: (s,L) => s >= T.digits(L), down: (s,L) => s < Math.ceil(T.digits(L) / 2), targetText: L => "reach " + T.digits(L) },
+  { id: "rotate",  emoji: "🔄", name: "Mental Rotation", desc: "Same shape or mirror image? Higher levels: bigger turns, less time.", unit: "pts",
+    up: (s,L) => s >= T.rotate(L), down: (s,L) => s < T.rotate(L) / 3, targetText: L => T.rotate(L) + " pts" },
 ];
 const GAME = id => GAMES.find(g => g.id === id);
 
@@ -600,6 +680,19 @@ const T = {
   math: L => 140 + 55 * (L - 1),
   schulte: L => L >= 9 ? (L === 9 ? 1.15 : 1.0) : (L % 2 === 1 ? 1.7 : 1.35),
   react: L => Math.max(380, 480 - 12 * (L - 1)),
+  // Scored as corrected hit rate (hit% - false-alarm%), the standard n-back
+  // measure: bounded 0-100, ungameable, and comparable across N. A raw points
+  // total would not work here — the ceiling is set by how many matches the
+  // block happens to contain, which SHRINKS as N grows, so a rising points
+  // target becomes arithmetically unreachable at high N.
+  nback: L => 48 + 4 * (L - 1),
+  // Same two-axis shape as Schulte: the board grows every other level, and the
+  // per-step target relaxes when it does, then tightens.
+  trails: L => L >= 9 ? (L === 9 ? 1.45 : 1.30) : (L % 2 === 1 ? 2.00 : 1.65),
+  // Backward span is markedly shorter than forward span; typical adults reach
+  // 4-6, so 9 at Lv 10 is deliberately near the ceiling of normal performance.
+  digits: L => 4 + Math.round((L - 1) * 0.55),
+  rotate: L => 90 + 20 * (L - 1),
 };
 /* per-level game parameters */
 const P = {
@@ -610,9 +703,18 @@ const P = {
   schulteSize: L => Math.min(4 + Math.floor((L - 1) / 2), 7),
   reactDecoy: L => L >= 2 ? Math.min(0.2 + 0.06 * (L - 1), 0.5) : 0,
   reactWindow: L => L >= 5 ? Math.max(600, 1400 - 80 * (L - 1)) : Infinity,
+  nbackN: L => 1 + Math.floor((L - 1) / 2),          // Lv1-2 n=1 … Lv9-10 n=5
+  nbackPace: L => Math.max(2000, 2900 - 100 * (L - 1)),
+  trailsPairs: L => Math.min(4 + Math.ceil(L / 2), 10),
+  digitsStart: L => 3 + Math.floor((L - 1) / 3),
+  digitsPace: L => Math.max(420, 900 - 50 * (L - 1)),
+  rotateCells: L => Math.min(4 + Math.floor(L / 2), 9),
+  rotateMaxAngle: L => Math.min(60 + 12 * (L - 1), 170),
+  rotateMs: L => Math.max(3200, 7000 - 400 * (L - 1)),
 };
 
-const fmtScore = (id, v) => id === "schulte" ? v.toFixed(2) : Math.round(v);
+const SECONDS_PER_UNIT = { schulte: true, trails: true };   // scored as a time, needs decimals
+const fmtScore = (id, v) => SECONDS_PER_UNIT[id] ? v.toFixed(2) : Math.round(v);
 
 /* Raw scores are NOT comparable across levels — a 7×7 Schulte and a 4×4 are
    different tasks, and Stroop gets more colours as you climb. Charting raw
@@ -692,7 +794,7 @@ function enterStage() {
 }
 
 function startGame(id) {
-  const gameFn = ({ stroop, seq, math, schulte, react })[id];
+  const gameFn = ({ stroop, seq, math, schulte, react, nback, trails, digits, rotate })[id];
   if (!gameFn) return;
   enterStage();
   lastPlayedId = id;
@@ -1137,6 +1239,350 @@ function react() {
     schedule();
   };
   run();
+}
+
+/* ---------- DUAL N-BACK ----------
+   Working-memory UPDATING: you must continuously replace what you are holding,
+   not just store it. Two independent streams (grid position and letter) are
+   judged separately on every trial, which is what makes it "dual". */
+function nback() {
+  const L = gd("nback").level;
+  const N = P.nbackN(L), PACE = P.nbackPace(L), STIM = Math.round(PACE * 0.42);
+  const TRIALS = 26;
+  const LETTERS = ["C", "H", "K", "L", "Q", "R", "S", "T"];
+  const MATCH_RATE = 0.30;
+
+  // Build the whole block up front so match rates are controlled rather than
+  // left to chance — a block with no matches would be unscoreable.
+  const seqTrials = [];
+  for (let i = 0; i < TRIALS; i++) {
+    let pos, letter;
+    if (i >= N && Math.random() < MATCH_RATE) pos = seqTrials[i - N].pos;
+    else {
+      do { pos = Math.random() * 9 | 0; } while (i >= N && pos === seqTrials[i - N].pos);
+    }
+    if (i >= N && Math.random() < MATCH_RATE) letter = seqTrials[i - N].letter;
+    else {
+      do { letter = LETTERS[Math.random() * LETTERS.length | 0]; }
+      while (i >= N && letter === seqTrials[i - N].letter);
+    }
+    seqTrials.push({ pos, letter });
+  }
+
+  let idx = -1, hits = 0, misses = 0, falseAlarms = 0, matches = 0, nonMatches = 0;
+  let posClaimed = false, letterClaimed = false;
+
+  const tick = () => {
+    stats().innerHTML = `<span>Lv <b>${L}</b></span><span>N <b>${N}</b></span>` +
+      `<span>Trial <b>${Math.min(idx + 1, TRIALS)}/${TRIALS}</b></span>` +
+      `<span>Hits <b>${hits}</b></span><span>Errors <b>${misses + falseAlarms}</b></span>`;
+  };
+
+  const draw = () => {
+    arena().innerHTML = `
+      <div class="muted">Does it match <b>${N}</b> step${N > 1 ? "s" : ""} back?</div>
+      <div class="nb-grid">${Array.from({ length: 9 }, (_, i) =>
+        `<div class="nb-cell" data-i="${i}"><span class="nb-letter"></span></div>`).join("")}</div>
+      <div class="nb-actions">
+        <button type="button" class="nb-btn" id="nb-pos">◧ Position</button>
+        <button type="button" class="nb-btn" id="nb-let">🔤 Letter</button>
+      </div>
+      <div class="feedback" id="nb-fb" aria-live="polite"></div>`;
+    $("#nb-pos").onclick = () => claim("pos");
+    $("#nb-let").onclick = () => claim("let");
+  };
+
+  const claim = which => {
+    if (idx < 0 || idx >= TRIALS) return;
+    if (which === "pos") { if (posClaimed) return; posClaimed = true; $("#nb-pos").classList.add("armed"); }
+    else { if (letterClaimed) return; letterClaimed = true; $("#nb-let").classList.add("armed"); }
+  };
+
+  const settleTrial = () => {
+    if (idx < N) return;                       // nothing to compare against yet
+    const cur = seqTrials[idx], ref = seqTrials[idx - N];
+    const judge = (isMatch, claimed, btn) => {
+      if (isMatch) matches++; else nonMatches++;
+      if (isMatch && claimed) { hits++; btn.classList.add("good"); }
+      else if (isMatch && !claimed) { misses++; btn.classList.add("bad"); }
+      else if (!isMatch && claimed) { falseAlarms++; btn.classList.add("bad"); }
+    };
+    judge(cur.pos === ref.pos, posClaimed, $("#nb-pos"));
+    judge(cur.letter === ref.letter, letterClaimed, $("#nb-let"));
+  };
+
+  const nextTrial = () => {
+    if (idx >= 0) settleTrial();
+    idx++;
+    if (idx >= TRIALS) {
+      // Corrected hit rate: rewards catching matches, penalises guessing.
+      // Pressing everything and pressing nothing both score 0.
+      const hitRate = matches ? hits / matches : 0;
+      const faRate = nonMatches ? falseAlarms / nonMatches : 0;
+      const acc = Math.max(0, Math.min(100, Math.round((hitRate - faRate) * 100)));
+      later(() => finish("nback", acc, acc + "% accuracy"), 700);
+      return;
+    }
+    posClaimed = letterClaimed = false;
+    const cells = arena().querySelectorAll(".nb-cell");
+    later(() => {
+      ["nb-pos", "nb-let"].forEach(id => $("#" + id).classList.remove("armed", "good", "bad"));
+      const cur = seqTrials[idx];
+      cells.forEach(c => { c.classList.remove("lit"); c.querySelector(".nb-letter").textContent = ""; });
+      const cell = cells[cur.pos];
+      cell.classList.add("lit");
+      cell.querySelector(".nb-letter").textContent = cur.letter;
+      tick();
+      later(() => { cell.classList.remove("lit"); cell.querySelector(".nb-letter").textContent = ""; }, STIM);
+      later(nextTrial, PACE);
+    }, 260);                                   // brief gap so feedback is readable
+  };
+
+  draw();
+  tick();
+  $("#nb-fb").textContent = `First ${N} trial${N > 1 ? "s" : ""} are just to watch.`;
+  later(nextTrial, 900);
+}
+
+/* ---------- TRAIL MAKING B ----------
+   Set SHIFTING: alternating between two ordered sequences forces a rule switch
+   on every single tap, which is the cost Trail Making B is designed to expose.
+   (Schulte Table is effectively Trail Making A — search without the switch.) */
+function trails() {
+  const L = gd("trails").level;
+  const PAIRS = P.trailsPairs(L);
+  const LETTERS = "ABCDEFGHIJKL".split("");
+  // Correct order: 1, A, 2, B, 3, C…
+  const order = [];
+  for (let i = 0; i < PAIRS; i++) { order.push(String(i + 1)); order.push(LETTERS[i]); }
+  const CELLS = order.length;
+  const cols = Math.ceil(Math.sqrt(CELLS));
+  const rows = Math.ceil(CELLS / cols);
+  const tokens = shuffled(order);
+
+  let next = 0, start = null, clock = null, errors = 0;
+  const tick = () => {
+    const t = start ? ((activeNow() - start) / 1000).toFixed(1) : "0.0";
+    stats().innerHTML = `<span>Lv <b>${L}</b></span><span>Find <b>${order[next] || "✓"}</b></span>` +
+      `<span>Errors <b>${errors}</b></span><span>Time <b>${t}s</b></span>`;
+  };
+  arena().innerHTML = `
+    <div class="muted">Alternate numbers and letters: 1 → A → 2 → B → 3 → C …<br>
+      Target: ${GAME("trails").targetText(L)}</div>
+    <div class="trail-grid" style="--cols:${cols}">
+      ${tokens.map(t => `<button type="button" data-t="${t}">${t}</button>`).join("")}
+    </div>`;
+  arena().querySelectorAll(".trail-grid button").forEach(btn => {
+    btn.onclick = () => {
+      if (btn.dataset.t !== order[next]) {
+        errors++;
+        btn.classList.add("wrong");
+        later(() => btn.classList.remove("wrong"), 320);
+        tick();
+        return;
+      }
+      if (next === 0) { start = activeNow(); clock = every(tick, 100); }
+      btn.classList.add("done");
+      next++;
+      tick();
+      if (next >= CELLS) {
+        cancelTimer(clock);
+        // Divide by steps TAKEN (CELLS-1), not cells: the clock starts on the
+        // first tap, so only the gaps between taps are actually timed.
+        const secs = (activeNow() - start) / 1000;
+        const perStep = +(secs / (CELLS - 1)).toFixed(2);
+        // Each error costs a flat 0.5s of "step time" so accuracy matters.
+        const penalised = +(perStep + errors * 0.5 / (CELLS - 1)).toFixed(2);
+        finish("trails", penalised, penalised + " s/step");
+      }
+    };
+  });
+  tick();
+}
+
+/* ---------- REVERSE DIGIT SPAN ----------
+   The only VERBAL drill here — everything else is visual or spatial. Reversing
+   the list forces manipulation rather than storage, which is what separates
+   working memory from short-term memory. */
+function digits() {
+  const L = gd("digits").level;
+  const PACE = P.digitsPace(L);
+  let span = P.digitsStart(L), best = 0, sequence = [], entry = [], phase = "idle";
+
+  const drawPad = () => {
+    arena().innerHTML = `
+      <div class="muted" id="dg-msg" aria-live="polite">Watch…</div>
+      <div class="dg-show" id="dg-show"></div>
+      <div class="dg-slots" id="dg-slots"></div>
+      <div class="dg-pad" id="dg-pad">
+        ${[1,2,3,4,5,6,7,8,9,0].map(d => `<button type="button" data-d="${d}">${d}</button>`).join("")}
+        <button type="button" class="dg-back" data-d="back">⌫</button>
+      </div>`;
+    arena().querySelectorAll(".dg-pad button").forEach(b => { b.onclick = () => press(b.dataset.d); });
+    setPadEnabled(false);
+  };
+  const setPadEnabled = on => arena().querySelectorAll(".dg-pad button").forEach(b => { b.disabled = !on; });
+  const renderSlots = () => {
+    $("#dg-slots").innerHTML = Array.from({ length: span }, (_, i) =>
+      `<span class="dg-slot${entry[i] !== undefined ? " filled" : ""}">${entry[i] !== undefined ? entry[i] : ""}</span>`).join("");
+  };
+
+  const present = () => {
+    phase = "showing";
+    entry = [];
+    sequence = Array.from({ length: span }, () => Math.random() * 10 | 0);
+    setPadEnabled(false);
+    $("#dg-msg").textContent = `Watch ${span} digits…`;
+    stats().innerHTML = `<span>Lv <b>${L}</b></span><span>Span <b>${span}</b></span><span>Best <b>${best}</b></span>`;
+    renderSlots();
+    sequence.forEach((d, i) => {
+      later(() => { $("#dg-show").textContent = d; }, PACE * i);
+      later(() => { $("#dg-show").textContent = ""; }, PACE * i + Math.round(PACE * 0.62));
+    });
+    later(() => {
+      phase = "entry";
+      $("#dg-msg").innerHTML = "Now enter them <b>backwards</b>";
+      setPadEnabled(true);
+    }, PACE * span + 260);
+  };
+
+  const press = d => {
+    if (phase !== "entry") return;
+    if (d === "back") { entry.pop(); renderSlots(); return; }
+    if (entry.length >= span) return;
+    entry.push(+d);
+    renderSlots();
+    if (entry.length === span) check();
+  };
+
+  const check = () => {
+    phase = "checking";
+    setPadEnabled(false);
+    const want = [...sequence].reverse();
+    const ok = entry.every((d, i) => d === want[i]);
+    if (ok) {
+      best = span;
+      $("#dg-msg").innerHTML = `<span style="color:var(--good)">✓ Correct</span>`;
+      span++;
+      later(present, 850);
+    } else {
+      $("#dg-msg").innerHTML = `<span style="color:var(--bad)">✗ It was ${want.join(" ")}</span>`;
+      later(() => finish("digits", best, "Span " + best), 1600);
+    }
+  };
+
+  drawPad();
+  later(present, 500);
+}
+
+/* ---------- MENTAL ROTATION ----------
+   Spatial reasoning — the one domain none of the other drills touch. Response
+   time is known to scale with angular disparity, so the angle IS the load. */
+function rotate() {
+  const L = gd("rotate").level;
+  const CELLS = P.rotateCells(L), MAXA = P.rotateMaxAngle(L), QMS = P.rotateMs(L);
+  let score = 0, time = 60, streak = 0, qt = null;
+
+  const tick = () => {
+    stats().innerHTML = `<span>Lv <b>${L}</b></span><span>Score <b>${score}</b></span>` +
+      `<span>Streak <b>${streak}</b></span><span>Time <b>${time}s</b></span>`;
+  };
+
+  // Chirality test. If a shape's mirror image is reachable by rotating the
+  // original, then "same or mirrored?" has no correct answer — the player would
+  // lose points on an impossible question. Cells carry a marker flag because a
+  // marked cell can still sit symmetrically (a dotted 2x2 square is achiral).
+  const canon = cells => {
+    const mx = Math.min(...cells.map(c => c[0])), my = Math.min(...cells.map(c => c[1]));
+    return cells.map(([x, y, m]) => `${x - mx},${y - my},${m}`).sort().join("|");
+  };
+  const rot90 = cells => cells.map(([x, y, m]) => [y, -x, m]);
+  const mirrorCells = cells => cells.map(([x, y, m]) => [-x, y, m]);
+  const isChiral = cells => {
+    const target = canon(mirrorCells(cells));
+    let r = cells;
+    for (let i = 0; i < 4; i++) { if (canon(r) === target) return false; r = rot90(r); }
+    return true;
+  };
+
+  // A connected blob on a 4x4 lattice, regenerated until it is genuinely chiral.
+  const growShape = () => {
+    const taken = [[1, 1, 0]];
+    const key = c => c[0] + "," + c[1];
+    const seen = new Set([key([1, 1])]);
+    let guard = 0;
+    while (taken.length < CELLS && guard++ < 400) {
+      const from = taken[Math.random() * taken.length | 0];
+      const dir = [[1,0],[-1,0],[0,1],[0,-1]][Math.random() * 4 | 0];
+      const cand = [from[0] + dir[0], from[1] + dir[1]];
+      if (cand[0] < 0 || cand[0] > 3 || cand[1] < 0 || cand[1] > 3) continue;
+      if (seen.has(key(cand))) continue;
+      seen.add(key(cand)); taken.push([cand[0], cand[1], 0]);
+    }
+    taken[taken.length - 1][2] = 1;          // marker on the last cell added
+    return taken;
+  };
+  const makeShape = () => {
+    for (let tries = 0; tries < 60; tries++) {
+      const s = growShape();
+      if (s.length === CELLS && isChiral(s)) return s;
+    }
+    // Fallback: an L-tetromino with a marked foot is chiral by construction.
+    return [[1,1,0],[1,2,0],[1,3,0],[2,3,1]];
+  };
+
+  const svgFor = (shape, angle, flip) => {
+    const rects = shape.map(([x, y]) =>
+      `<rect x="${x}" y="${y}" width="1" height="1" rx="0.12" fill="var(--accent)" stroke="var(--panel)" stroke-width="0.06"/>`).join("");
+    const mark = shape.find(c => c[2] === 1) || shape[shape.length - 1];
+    const dot = `<circle cx="${mark[0] + 0.5}" cy="${mark[1] + 0.5}" r="0.2" fill="var(--bg)"/>`;
+    return `<svg viewBox="-1 -1 6 6" class="rot-svg" aria-hidden="true">
+      <g transform="rotate(${angle} 2 2)${flip ? " translate(4 0) scale(-1 1)" : ""}">${rects}${dot}</g>
+    </svg>`;
+  };
+
+  const round = () => {
+    cancelTimer(qt);
+    const shape = makeShape();
+    const mirrored = Math.random() < 0.5;
+    const angle = (Math.random() < 0.5 ? -1 : 1) * (30 + Math.random() * (MAXA - 30));
+    let answered = false;
+    arena().innerHTML = `
+      <div class="muted">Is the right shape the <b>same</b> object turned, or a <b>mirror</b> image?</div>
+      <div class="rot-pair">
+        <div class="rot-box">${svgFor(shape, 0, false)}</div>
+        <div class="rot-vs">vs</div>
+        <div class="rot-box">${svgFor(shape, angle, mirrored)}</div>
+      </div>
+      <div class="qtrack"><div class="qfill" id="qfill"></div></div>
+      <div class="choices">
+        <button type="button" data-a="same">Same</button>
+        <button type="button" data-a="mirror">Mirror</button>
+      </div>`;
+    const fill = $("#qfill"), shownAt = activeNow();
+    const bar = every(() => {
+      fill.style.width = (Math.max(0, 1 - (activeNow() - shownAt) / QMS) * 100).toFixed(1) + "%";
+    }, 50);
+    const settle = correct => {
+      answered = true;
+      cancelTimer(qt); cancelTimer(bar);
+      if (correct) { score += 10 + Math.min(streak, 10); streak++; }
+      else { score = Math.max(0, score - 5); streak = 0; }
+      tick(); round();
+    };
+    qt = later(() => { if (!answered) settle(false); }, QMS);
+    arena().querySelectorAll(".choices button").forEach(btn => {
+      btn.onclick = () => {
+        if (answered) return;
+        if (activeNow() - shownAt < 120) return;      // carried-over tap
+        settle((btn.dataset.a === "mirror") === mirrored);
+      };
+    });
+  };
+
+  countdown(60, remaining => { time = remaining; tick(); },
+    () => finish("rotate", score, score + " pts"));
+  round();
 }
 
 /* ---------- PROGRESS VIEW ---------- */

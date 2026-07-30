@@ -20,11 +20,36 @@ Five brain-training drills that get harder as you do. One self-contained
 
 | Drill | What it trains | Scored on |
 |---|---|---|
-| 🎨 **Stroop Test** | Inhibition — tap the ink colour, not the word | points in 60s |
-| 🔁 **Sequence Memory** | Working memory — repeat a growing pattern | longest sequence |
+| 🎨 **Stroop Test** | **Inhibition** — tap the ink colour, not the word | points in 60s |
+| 🧩 **Dual N-Back** | **Updating** — flag when position or letter repeats N back | corrected hit rate |
+| 🔀 **Trail Making** | **Shifting** — alternate 1→A→2→B→3→C… | seconds per step |
+| 🔁 **Sequence Memory** | Short-term span — repeat a growing pattern | longest sequence |
+| 🔟 **Reverse Digits** | Verbal working memory — recall digits backwards | longest span |
+| 🔄 **Mental Rotation** | Spatial reasoning — same object, or mirror image? | points in 60s |
 | ➗ **Math Sprint** | Processing speed — 60s of mental arithmetic | points in 60s |
 | 🔢 **Schulte Table** | Visual search — tap 1→N in order | seconds per cell |
 | ⚡ **Reaction Time** | Simple reaction — tap on green, ignore decoys | median of 5 trials |
+
+### Why these nine
+
+The first three map onto the [three core executive functions](https://www.semanticscholar.org/paper/The-Unity-and-Diversity-of-Executive-Functions-and-Miyake-Friedman/086a7d7e8315ce3d25e1a2a7a2602b1d2c60eb7a)
+(Miyake et al. 2000) — inhibition, updating and shifting — which are correlated
+but separable, so training one does not cover the others. Sequence Memory is
+*storage*, not updating: you hold a list and reproduce it, whereas n-back forces
+you to continuously discard and replace. Reverse Digits is the only verbal drill;
+Mental Rotation the only spatial one.
+
+Two implementation notes that matter for fairness:
+
+- **N-Back is scored as corrected hit rate** (hit % − false-alarm %), the standard
+  n-back measure, not raw points. A points total cannot work here: the ceiling is
+  set by how many matches a block happens to contain, and that *shrinks* as N
+  grows, so a rising points target becomes unreachable at high N. Corrected hit
+  rate is also ungameable — pressing everything and pressing nothing both score 0.
+- **Mental Rotation only generates chiral shapes.** If a shape's mirror image can
+  be reached by rotating the original, "same or mirrored?" has no correct answer.
+  Shapes are rejected and regenerated until they fail that test, marker cell
+  included (a dotted 2×2 square is still achiral).
 
 Each has ten levels. Beat the level's target and it steps up; struggle and it
 eases off, so the difficulty tracks your current ability.
