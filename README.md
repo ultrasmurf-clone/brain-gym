@@ -76,6 +76,12 @@ followed by a mask cannot be looked at directly.
 Each has ten levels. Beat the level's target and it steps up; struggle and it
 eases off, so the difficulty tracks your current ability.
 
+Every drill opens with the same intro card — what it is, what you do, and what
+you're aiming for at your current level — and **nothing starts until you press
+Start**. The card is level-aware: Dual N-Back tells you the actual N, Stroop
+shows the colours in play, Schulte names the grid size, Field of View reports
+the visual angle your screen can present.
+
 ## 🎯 Coached workout — train the weakest link
 
 Left alone, most people grind the drill they are already good at. **Coached

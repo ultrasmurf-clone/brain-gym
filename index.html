@@ -155,6 +155,23 @@
   .finish-hint { min-height: 1.15em; font-size: .78rem; color: var(--muted); }
   @keyframes finish-wake { from { opacity: .35; } to { opacity: 1; } }
 
+  /* Shared drill intro — the same shell for all ten. */
+  .intro {
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    width: 100%; max-width: 480px; text-align: center;
+  }
+  .intro-head { font-size: 1.3rem; font-weight: 800; }
+  .intro-meta { font-size: .8rem; color: var(--muted); }
+  .intro-steps {
+    text-align: left; margin: 0; padding-left: 1.35em; display: flex;
+    flex-direction: column; gap: 7px; font-size: .87rem; line-height: 1.45;
+  }
+  .intro-steps li::marker { color: var(--accent); font-weight: 800; }
+  .intro-note {
+    font-size: .78rem; color: var(--muted); line-height: 1.4;
+    border-top: 1px solid var(--grid); padding-top: 10px; width: 100%;
+  }
+
   /* Stroop colour key: shown before the drill and reachable mid-drill. */
   .key-title { font-size: 1.05rem; }
   .key-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 560px; }
@@ -511,6 +528,18 @@
     .dg-pad button { height: 36px; font-size: 1rem; }
     .dg-pad button.dg-back { height: 30px; font-size: .9rem; }
     .rot-box { width: min(30vw, 118px, 40vh); }
+    /* Intro cards carry the most text of any screen, so they are the first
+       thing to overflow a landscape phone. Compact rather than scroll — a
+       how-to you have to scroll to reach the Start button is worse. */
+    .intro { gap: 5px; }
+    .intro-head { font-size: 1rem; }
+    .intro-meta { font-size: .72rem; }
+    .intro-steps { font-size: .78rem; gap: 4px; line-height: 1.35; }
+    .intro-note { font-size: .7rem; padding-top: 6px; line-height: 1.3; }
+    .key-grid { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; width: 100%; padding-bottom: 3px; }
+    .key-chip { width: 56px; flex: 0 0 auto; gap: 2px; }
+    .key-swatch { height: 18px; }
+    .key-name { font-size: .68rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -893,6 +922,27 @@ function startGame(id) {
   gameFn();
 }
 
+/* ---------- drill intro ----------
+   Every drill opens the same way: what it is, what you do, what you're aiming
+   for, then Start. Nothing may run before Start — each drill therefore passes
+   its own kick-off as `begin`, and must not schedule timers or countdowns
+   until that fires. */
+function drillIntro(id, { steps, extra = "", note = "", begin }) {
+  const game = GAME(id), L = gd(id).level;
+  arena().innerHTML = `
+    <div class="intro">
+      <div class="intro-head"><span aria-hidden="true">${game.emoji}</span> ${game.name}</div>
+      <div class="intro-meta">Level ${L}${L === MAXLV ? " (max)" : ""} · aiming for ${game.targetText(L)}</div>
+      <ol class="intro-steps">${steps.map(s => `<li>${s}</li>`).join("")}</ol>
+      ${extra}
+      ${note ? `<div class="intro-note">${note}</div>` : ""}
+      <button class="big" id="intro-go">Start</button>
+    </div>`;
+  const go = $("#intro-go");
+  go.onclick = () => { go.disabled = true; begin(); };
+  go.focus({ preventScroll: true });
+}
+
 /* ---------- session end: record, adapt difficulty ---------- */
 function finish(id, score, label) {
   clearTimers();
@@ -1066,15 +1116,16 @@ function stroop() {
   // Learn the palette before the clock starts. Several colours only appear at
   // higher levels, so the set you are being asked to name changes under you.
   tick();
-  arena().innerHTML = `
-    <h3 class="key-title">Colour key — Lv ${L}</h3>
-    <div class="muted">The ${COLORS.length} colours in play this level. During the drill, tap the
-      <b>ink colour</b> and ignore the word.</div>
-    ${keyGrid()}
-    <div class="muted">You can reopen this any time — it pauses the clock.</div>
-    <button class="big" id="stroop-start">Start</button>`;
-  $("#stroop-start").onclick = begin;
-  $("#stroop-start").focus({ preventScroll: true });
+  drillIntro("stroop", {
+    steps: [
+      "A colour <b>word</b> appears, printed in a <b>different</b> colour.",
+      "Tap the colour of the <b>ink</b> — ignore what the word says.",
+      "Right answers build a streak bonus; wrong ones cost 5 points."
+    ],
+    extra: `<div class="intro-note" style="border:0;padding-top:0">These ${COLORS.length} colours are in play:</div>${keyGrid()}`,
+    note: "You can reopen this colour key mid-drill — it pauses the clock.",
+    begin
+  });
 }
 
 /* ---------- SEQUENCE ---------- */
@@ -1137,9 +1188,20 @@ function seq() {
       };
     });
   };
-  draw();
-  sequence = Array.from({ length: P.seqStart(L) }, () => Math.random() * 9 | 0);
-  later(playback, 400);
+  drillIntro("seq", {
+    steps: [
+      "Tiles light up one after another — <b>watch the order</b>.",
+      "When it's your turn, tap the tiles back in the <b>same order</b>.",
+      "Get it right and the pattern grows by one. A single wrong tile ends the run."
+    ],
+    note: `Your score is the longest pattern you reproduced. This level starts at
+      <b>${P.seqStart(L)}</b> tile${P.seqStart(L) > 1 ? "s" : ""} and plays back faster than the last.`,
+    begin: () => {
+      draw();
+      sequence = Array.from({ length: P.seqStart(L) }, () => Math.random() * 9 | 0);
+      later(playback, 400);
+    }
+  });
 }
 
 /* ---------- MATH ---------- */
@@ -1169,44 +1231,61 @@ function math() {
     const product = a * c, b = 2 + ri(Math.min(20, product - 1));
     answer = product - b; return `${a} × ${c} − ${b}`;
   };
-  // Build the input ONCE for the whole session. Rebuilding it per question (or
-  // disabling it while focused) blurs the field, which makes Android tear down
-  // the soft keyboard and resize the viewport — once per answer, mid-drill.
-  arena().innerHTML = `
-    <div class="math-q" id="math-q"></div>
-    <form class="math-form" id="math-form">
-      <input class="answer" id="ans" type="number" inputmode="numeric" enterkeyhint="done"
-        autocomplete="off" spellcheck="false" aria-label="Answer">
-      <button type="submit" id="math-submit">Submit</button>
-    </form>
-    <div class="feedback" id="fb" aria-live="polite"></div>`;
-  const qEl = $("#math-q"), input = $("#ans"), fb = $("#fb");
-  let accepting = true;
-  const gen = () => {
-    qEl.textContent = makeQ() + " = ?";
-    input.value = "";
-    accepting = true;
+  const ops = ["+ and −"];
+  if (L >= 2) ops.push("×");
+  if (L >= 4) ops.push("÷");
+  if (L >= 6) ops.push("two-step sums");
+
+  const begin = () => {
+    // Build the input ONCE for the whole session. Rebuilding it per question (or
+    // disabling it while focused) blurs the field, which makes Android tear down
+    // the soft keyboard and resize the viewport — once per answer, mid-drill.
+    arena().innerHTML = `
+      <div class="math-q" id="math-q"></div>
+      <form class="math-form" id="math-form">
+        <input class="answer" id="ans" type="number" inputmode="numeric" enterkeyhint="done"
+          autocomplete="off" spellcheck="false" aria-label="Answer">
+        <button type="submit" id="math-submit">Submit</button>
+      </form>
+      <div class="feedback" id="fb" aria-live="polite"></div>`;
+    const qEl = $("#math-q"), input = $("#ans"), fb = $("#fb");
+    let accepting = true;
+    const gen = () => {
+      qEl.textContent = makeQ() + " = ?";
+      input.value = "";
+      accepting = true;
+    };
+    $("#math-form").onsubmit = event => {
+      event.preventDefault();
+      if (!accepting || input.value === "") return;
+      accepting = false;                       // guards double-submit without blurring
+      if (+input.value === answer) {
+        score += 10 + Math.min(streak * 2, 20); streak++;
+        fb.textContent = "✓ Correct"; fb.className = "feedback good";
+        tick(); later(gen, 250);
+      } else {
+        score = Math.max(0, score - 5); streak = 0;
+        fb.textContent = "✗ It was " + answer; fb.className = "feedback bad";
+        tick(); later(gen, 900);
+      }
+    };
+    input.focus();
+    countdown(60, remaining => {
+      time = remaining;
+      tick();
+    }, () => finish("math", score, score + " pts"));
+    gen();
   };
-  $("#math-form").onsubmit = event => {
-    event.preventDefault();
-    if (!accepting || input.value === "") return;
-    accepting = false;                       // guards double-submit without blurring
-    if (+input.value === answer) {
-      score += 10 + Math.min(streak * 2, 20); streak++;
-      fb.textContent = "✓ Correct"; fb.className = "feedback good";
-      tick(); later(gen, 250);
-    } else {
-      score = Math.max(0, score - 5); streak = 0;
-      fb.textContent = "✗ It was " + answer; fb.className = "feedback bad";
-      tick(); later(gen, 900);
-    }
-  };
-  input.focus();
-  countdown(60, remaining => {
-    time = remaining;
-    tick();
-  }, () => finish("math", score, score + " pts"));
-  gen();
+
+  drillIntro("math", {
+    steps: [
+      "Solve as many as you can in <b>60 seconds</b>.",
+      "Type the answer and press <b>Submit</b> (or Enter).",
+      "Each right answer builds a streak bonus; a wrong one costs 5 points."
+    ],
+    note: `At this level you'll see: <b>${ops.join(", ")}</b>.`,
+    begin
+  });
 }
 
 /* ---------- SCHULTE ---------- */
@@ -1221,28 +1300,42 @@ function schulte() {
     const t = start !== null ? ((activeNow() - start) / 1000).toFixed(1) : "0.0";
     stats().innerHTML = `<span>Lv <b>${L}</b></span><span>Grid <b>${SIZE}×${SIZE}</b></span><span>Find <b>${next}</b></span><span>Time <b>${t}s</b></span>`;
   };
-  arena().innerHTML = `
-    <div class="muted">Tap 1 → ${CELLS} in order. Timer starts on your first tap. Target: ${GAME("schulte").targetText(L)}</div>
-    <div class="schulte-grid" style="--grid-size:${SIZE};--grid-max:${SIZE * px + (SIZE - 1) * 7}px;--cell-height:${px}px">
-      ${nums.map(n => `<button type="button" data-n="${n}" style="font-size:${fs}" aria-label="Number ${n}">${n}</button>`).join("")}
-    </div>`;
-  arena().querySelectorAll(".schulte-grid button").forEach(btn => {
-    btn.onclick = () => {
-      if (+btn.dataset.n !== next) { btn.style.borderColor = "var(--bad)"; later(() => btn.style.borderColor = "", 300); return; }
-      if (next === 1) { start = activeNow(); clock = every(tick, 100); }
-      btn.classList.add("done");
-      btn.disabled = true;
-      next++;
-      tick();
-      if (next > CELLS) {
-        cancelTimer(clock);
-        const secs = (activeNow() - start) / 1000;
-        const perCell = +(secs / CELLS).toFixed(2);
-        finish("schulte", perCell, perCell + " s/cell");
-      }
-    };
-  });
+  const begin = () => {
+    arena().innerHTML = `
+      <div class="muted">Tap 1 → ${CELLS} in order. The clock starts on your first tap.</div>
+      <div class="schulte-grid" style="--grid-size:${SIZE};--grid-max:${SIZE * px + (SIZE - 1) * 7}px;--cell-height:${px}px">
+        ${nums.map(n => `<button type="button" data-n="${n}" style="font-size:${fs}" aria-label="Number ${n}">${n}</button>`).join("")}
+      </div>`;
+    arena().querySelectorAll(".schulte-grid button").forEach(btn => {
+      btn.onclick = () => {
+        if (+btn.dataset.n !== next) { btn.style.borderColor = "var(--bad)"; later(() => btn.style.borderColor = "", 300); return; }
+        if (next === 1) { start = activeNow(); clock = every(tick, 100); }
+        btn.classList.add("done");
+        btn.disabled = true;
+        next++;
+        tick();
+        if (next > CELLS) {
+          cancelTimer(clock);
+          const secs = (activeNow() - start) / 1000;
+          const perCell = +(secs / CELLS).toFixed(2);
+          finish("schulte", perCell, perCell + " s/cell");
+        }
+      };
+    });
+    tick();
+  };
+
   tick();
+  drillIntro("schulte", {
+    steps: [
+      `Find and tap the numbers <b>in order, 1 to ${CELLS}</b>.`,
+      "They're scattered, so hunt with your eyes rather than your finger.",
+      "Tapping the wrong number does nothing — it just costs you time."
+    ],
+    note: `Grid is <b>${SIZE}×${SIZE}</b> this level. Scored in seconds per cell, so
+      <b>lower is better</b>, and the clock only starts once you tap <b>1</b>.`,
+    begin
+  });
 }
 
 /* ---------- REACTION ---------- */
@@ -1330,7 +1423,19 @@ function react() {
     pad.onclick = handleTap;
     schedule();
   };
-  run();
+
+  drillIntro("react", {
+    steps: [
+      "Wait for the pad to turn <b>green</b>, then tap as fast as you can.",
+      "Don't tap while it's waiting — a jumped start costs a " + MISS_PENALTY + "ms penalty." +
+        (DECOY ? " Red <b>DON'T TAP</b> flashes are decoys." : ""),
+      `<b>${TRIES} tries.</b> Your <b>median</b> time is the score, so one slip won't ruin the run.`
+    ],
+    note: WINDOW < Infinity
+      ? `At this level the green window closes after <b>${WINDOW}ms</b> — miss it and it counts as a penalty.`
+      : "Lower is better. Human reaction time bottoms out around 200ms, so don't expect miracles.",
+    begin: run
+  });
 }
 
 /* ---------- DUAL N-BACK ----------
@@ -1430,10 +1535,24 @@ function nback() {
     }, 260);                                   // brief gap so feedback is readable
   };
 
-  draw();
   tick();
-  $("#nb-fb").textContent = `First ${N} trial${N > 1 ? "s" : ""} are just to watch.`;
-  later(nextTrial, 900);
+  drillIntro("nback", {
+    steps: [
+      "A square lights up with a letter in it, one after another.",
+      `Tap <b>Position</b> if the square is in the <b>same place</b> as <b>${N}</b> step${N > 1 ? "s" : ""} back.`,
+      `Tap <b>Letter</b> if the <b>letter</b> matches the one <b>${N}</b> step${N > 1 ? "s" : ""} back.`,
+      "Either can match, both, or neither — they're judged separately. Tap nothing if neither matches."
+    ],
+    note: `This is the hard one: you have to keep the last ${N} in your head and update
+      them every single trial. The first ${N} trial${N > 1 ? "s are" : " is"} just to watch.
+      Scored on hits minus false alarms, so guessing scores nothing.`,
+    begin: () => {
+      draw();
+      tick();
+      $("#nb-fb").textContent = `First ${N} trial${N > 1 ? "s" : ""} are just to watch.`;
+      later(nextTrial, 900);
+    }
+  });
 }
 
 /* ---------- TRAIL MAKING B ----------
@@ -1458,9 +1577,9 @@ function trails() {
     stats().innerHTML = `<span>Lv <b>${L}</b></span><span>Find <b>${order[next] || "✓"}</b></span>` +
       `<span>Errors <b>${errors}</b></span><span>Time <b>${t}s</b></span>`;
   };
+  const begin = () => {
   arena().innerHTML = `
-    <div class="muted">Alternate numbers and letters: 1 → A → 2 → B → 3 → C …<br>
-      Target: ${GAME("trails").targetText(L)}</div>
+    <div class="muted">Alternate numbers and letters: 1 → A → 2 → B → 3 → C …</div>
     <div class="trail-grid" style="--cols:${cols}">
       ${tokens.map(t => `<button type="button" data-t="${t}">${t}</button>`).join("")}
     </div>`;
@@ -1490,6 +1609,19 @@ function trails() {
     };
   });
   tick();
+  };
+
+  tick();
+  drillIntro("trails", {
+    steps: [
+      "Tap <b>1</b>, then <b>A</b>, then <b>2</b>, then <b>B</b>, then <b>3</b>, then <b>C</b> … all the way to the end.",
+      "The switch between numbers and letters on every tap is the actual exercise.",
+      "A wrong tap flashes red, doesn't advance you, and adds a half-second penalty."
+    ],
+    note: `<b>${PAIRS}</b> pairs this level (1–${PAIRS} and A–${LETTERS[PAIRS - 1]}).
+      Scored in seconds per step, so <b>lower is better</b>. The clock starts when you tap <b>1</b>.`,
+    begin
+  });
 }
 
 /* ---------- REVERSE DIGIT SPAN ----------
@@ -1563,8 +1695,16 @@ function digits() {
     }
   };
 
-  drawPad();
-  later(present, 500);
+  drillIntro("digits", {
+    steps: [
+      "Digits appear one at a time in the middle — remember them.",
+      "Then key them in <b>backwards</b>: last digit first.",
+      "Get it right and the next sequence is one digit longer. One mistake ends the run."
+    ],
+    note: `Starts at <b>${span}</b> digits this level. Reversing is the point — holding a list is
+      memory, flipping it is <b>working</b> memory. Use ⌫ if you mis-tap.`,
+    begin: () => { drawPad(); later(present, 500); }
+  });
 }
 
 /* ---------- MENTAL ROTATION ----------
@@ -1672,9 +1812,21 @@ function rotate() {
     });
   };
 
-  countdown(60, remaining => { time = remaining; tick(); },
-    () => finish("rotate", score, score + " pts"));
-  round();
+  drillIntro("rotate", {
+    steps: [
+      "Two shapes appear side by side. The right-hand one has been <b>turned</b>.",
+      "Decide whether it's the <b>same</b> object rotated, or a <b>mirror</b> image of it.",
+      "The small dark dot marks the same cell on both — use it to line them up."
+    ],
+    note: `60 seconds, streak bonus for a run of right answers. Turns get bigger as you level up
+      (up to <b>${Math.round(MAXA)}°</b> here), and the further it's turned, the longer it takes to
+      picture — that's the exercise.`,
+    begin: () => {
+      countdown(60, remaining => { time = remaining; tick(); },
+        () => finish("rotate", score, score + " pts"));
+      round();
+    }
+  });
 }
 
 /* ---------- USEFUL FIELD OF VIEW ----------
@@ -1863,20 +2015,20 @@ function ufov() {
 
   // This drill needs teaching before it needs timing: two questions per trial,
   // and the second one is meaningless until you know what you are pointing at.
-  $("#uf-msg").textContent = "How this one works";
-  stageEl().innerHTML = `
-    <div class="uf-howto">
-      <div class="uf-step"><span class="uf-num">1</span><span>Stare at the <b>+</b> in the middle and <b>don't move your eyes</b>.</span></div>
-      <div class="uf-step"><span class="uf-num">2</span><span>A <b>circle or square</b> flashes in the middle — and at the same instant a
-        <b style="color:var(--warn)">yellow dot</b> flashes on one of the dashed rings.</span></div>
-      <div class="uf-step"><span class="uf-num">3</span><span>It's gone in a blink. You'll be asked <b>both</b>: which shape was in the
-        middle, then <b>tap the ring</b> where the yellow dot was.</span></div>
-      <div class="uf-note">Catching the dot without looking straight at it is the whole point —
-        this screen shows it about <b>${deg}°</b> out from centre.${cramped
-          ? ` <span style="color:var(--warn)">Turn the phone upright for a wider field.</span>` : ""}</div>
-      <button class="big" id="uf-go">Start</button>
-    </div>`;
-  $("#uf-go").onclick = () => { $("#uf-go").disabled = true; showFixation(); };
+  drillIntro("ufov", {
+    steps: [
+      "Stare at the <b>+</b> in the middle and <b>don't move your eyes</b>.",
+      "A <b>circle or square</b> flashes in the middle — and at the same instant a " +
+        "<b style='color:var(--warn)'>yellow dot</b> flashes on one of the dashed rings.",
+      "It's gone in a blink. You'll be asked <b>both</b>: which shape was in the middle, " +
+        "then <b>tap the ring</b> where the yellow dot was.",
+      "A trial only counts if you get <b>both</b> right."
+    ],
+    note: `Catching the dot without looking straight at it is the whole point — this screen shows it about
+      <b>${deg}°</b> out from centre.` +
+      (cramped ? ` <span style="color:var(--warn)">Turn the phone upright for a wider field.</span>` : ""),
+    begin: () => { shell(); tick(); showFixation(); }
+  });
 }
 
 /* ---------- PROGRESS VIEW ---------- */
