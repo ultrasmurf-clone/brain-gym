@@ -26,6 +26,7 @@ Five brain-training drills that get harder as you do. One self-contained
 | 🔁 **Sequence Memory** | Short-term span — repeat a growing pattern | longest sequence |
 | 🔟 **Reverse Digits** | Verbal working memory — recall digits backwards | longest span |
 | 🔄 **Mental Rotation** | Spatial reasoning — same object, or mirror image? | points in 60s |
+| 👁️ **Field of View** | Divided attention — centre shape *and* where a target flashed | threshold in ms |
 | ➗ **Math Sprint** | Processing speed — 60s of mental arithmetic | points in 60s |
 | 🔢 **Schulte Table** | Visual search — tap 1→N in order | seconds per cell |
 | ⚡ **Reaction Time** | Simple reaction — tap on green, ignore decoys | median of 5 trials |
@@ -50,6 +51,27 @@ Two implementation notes that matter for fairness:
   be reached by rotating the original, "same or mirrored?" has no correct answer.
   Shapes are rejected and regenerated until they fail that test, marker cell
   included (a dotted 2×2 square is still achiral).
+- **Field of View is scored as a threshold, not points.** A 2-down-1-up staircase
+  drives the flash duration and the session reports the duration you can still
+  do — the same measure the clinical test uses. Simulated against known
+  thresholds, 24 trials keeps the estimate stable enough not to trigger spurious
+  level changes; 20 was too noisy.
+
+### Field of View and screen size
+
+This is adapted from the task used in the ACTIVE trial, and it is an adaptation,
+not the clinical test. The real UFOV places targets at 10°, 20° and 30° of visual
+angle; a phone at arm's length can present roughly **7°**, because a circular
+ring is capped by the shorter screen axis. **Portrait is the better orientation**
+— in landscape the short axis is height minus chrome, which drops the field to
+about 4° — and a laptop via the web link is better still. The app measures and
+tells you what it is actually showing.
+
+What survives the shrink is the part that matters: the adaptive variable in the
+real test is **flash duration**, not eccentricity, and the age-related narrowing
+of the useful field is attentional rather than optical. The mask is what keeps it
+honest on any screen — a saccade takes ~200 ms to begin, so a sub-200 ms flash
+followed by a mask cannot be looked at directly.
 
 Each has ten levels. Beat the level's target and it steps up; struggle and it
 eases off, so the difficulty tracks your current ability.

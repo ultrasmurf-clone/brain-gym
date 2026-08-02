@@ -360,6 +360,53 @@
   .rot-svg { width: 100%; height: 100%; display: block; }
   .rot-vs { color: var(--muted); font-size: .8rem; letter-spacing: 1px; }
 
+  /* Useful Field of View. The ring must stay CIRCULAR — eight directions at
+     equal eccentricity — so the play area is the largest square that fits both
+     dimensions. That makes portrait the better orientation on a phone: in
+     landscape the short axis is height minus chrome, which is smaller. */
+  .uf-stage {
+    position: relative; width: min(88vw, 60vh, 420px); aspect-ratio: 1;
+    background: var(--panel2); border: 1px solid #39406b; border-radius: 14px;
+    overflow: hidden; touch-action: manipulation;
+  }
+  .uf-fix {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    font-size: 1.5rem; color: var(--text); font-weight: 700;
+  }
+  .uf-fix.dim { color: var(--muted); }
+  .uf-centre {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 15%; height: 15%; background: var(--text);
+  }
+  .uf-centre.circle { border-radius: 50%; }
+  .uf-centre.square { border-radius: 3px; }
+  .uf-target {
+    position: absolute; transform: translate(-50%, -50%);
+    width: 11%; height: 11%; border-radius: 50%;
+    background: var(--warn); box-shadow: 0 0 0 2px var(--bg);
+  }
+  .uf-junk {
+    position: absolute; transform: translate(-50%, -50%);
+    width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent;
+    border-bottom: 9px solid var(--axis);
+  }
+  .uf-maskbit {
+    position: absolute; width: 13%; height: 13%; background: var(--axis); border-radius: 3px;
+  }
+  .uf-ask { position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; }
+  .uf-2afc { display: flex; align-items: center; gap: 9px; min-width: 132px;
+    background: var(--panel); color: var(--text); border: 1px solid #39406b; }
+  .uf-swatch { width: 18px; height: 18px; background: var(--text); }
+  .uf-swatch.circle { border-radius: 50%; }
+  .uf-swatch.square { border-radius: 3px; }
+  .uf-dir {
+    position: absolute; transform: translate(-50%, -50%);
+    width: 15%; height: 15%; min-height: 0; padding: 0; border-radius: 50%;
+    background: var(--panel); border: 2px solid var(--accent);
+  }
+  .uf-dir:active { background: var(--accent); }
+
   /* Coach: the level-balance readout. The whole point of the mode is closing
      the gap between drills, so the spread has to be visible at a glance. */
   .bal { display: flex; flex-direction: column; gap: 7px; width: 100%; max-width: 420px; }
@@ -467,7 +514,8 @@
     <div class="body">
       <p><b>Overload drives adaptation.</b> The leading framework of brain plasticity (<a href="https://www.semanticscholar.org/paper/A-theoretical-framework-for-the-study-of-adult-L%C3%B6vd%C3%A9n-B%C3%A4ckman/e5f2589e424ddee4cd4bb5bfb441c2e1f028481d">Lövdén et al. 2010, <i>Psychological Bulletin</i></a>) says the brain only rewires when there's a sustained <b>mismatch between demand and your current capacity</b> — exactly like muscle. Too easy = no stimulus. That's why every drill here adapts: it keeps you just above your comfort zone.</p>
       <p><b>Adaptive training shows dose-dependent gains.</b> The landmark <a href="https://www.pnas.org/doi/10.1073/pnas.0801268105">Jaeggi et al. 2008 (<i>PNAS</i>)</a> study trained working memory with a task that got harder as you improved — more sessions, bigger gains.</p>
-      <p><b>Gains can last a decade.</b> In the 2,800-person ACTIVE trial, ten sessions of adaptive speed-of-processing training still showed benefits <a href="https://agsjournals.onlinelibrary.wiley.com/doi/abs/10.1111/jgs.12607">10 years later (Rebok et al. 2014)</a>, and follow-ups link it to a ~25% lower dementia incidence over 20 years (<a href="https://www.hopkinsmedicine.org/news/newsroom/news-releases/2026/02/cognitive-speed-training-linked-to-lower-dementia-incidence-up-to-20-years-later">Johns Hopkins, 2026</a>).</p>
+      <p><b>Gains can last a decade.</b> In the 2,800-person ACTIVE trial, ten sessions of adaptive speed-of-processing training still showed benefits <a href="https://agsjournals.onlinelibrary.wiley.com/doi/abs/10.1111/jgs.12607">10 years later (Rebok et al. 2014)</a> — and its clearest real-world effects were on everyday functioning and driving safety, not test scores.</p>
+      <p><b>On dementia, be careful what you conclude.</b> Only ACTIVE's <i>speed-of-processing</i> arm showed reduced dementia risk — memory and reasoning training showed none. At 20 years the effect held <i>only</i> for people who also did booster sessions (<a href="https://alz-journals.onlinelibrary.wiley.com/doi/10.1002/trc2.70197">Coe et al. 2026</a>: 25% lower risk with boosters, <b>no effect without</b>), booster attendance wasn't randomised, and the analysis is <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13364747/">methodologically disputed</a>. Treat it as suggestive, not settled. The <a href="https://www.thelancet.com/commissions-do/dementia-prevention-intervention-and-care">2024 Lancet Commission</a> puts the strong levers elsewhere — hearing, blood pressure, exercise, vision, sleep — and does not list cognitive training among them. <b>Field of View</b> is this app's closest relative to the trained task; nothing here is a substitute for those.</p>
       <p><b>Cover the whole muscle group.</b> The standard model of executive function (<a href="https://www.semanticscholar.org/paper/The-Unity-and-Diversity-of-Executive-Functions-and-Miyake-Friedman/086a7d7e8315ce3d25e1a2a7a2602b1d2c60eb7a">Miyake et al. 2000</a>) separates three abilities: <b>inhibition</b>, <b>updating</b> and <b>shifting</b>. They're related but distinct, so training one doesn't cover the others — which is why this app has a drill for each: Stroop, Dual N-Back and Trail Making. The coached workout keeps them advancing together.</p>
       <p><b>Honest caveat:</b> whether gains transfer far beyond the trained skills is <a href="https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0063614">still debated</a>, and a <a href="https://link.springer.com/article/10.3758/s13423-016-1217-0">meta-analysis of n-back training</a> found much of the gain is specific to the trained task. More drills broaden what you train; they don't multiply general ability. What's reliable: you get better at what you train, and consistency beats intensity — same as the gym. Short daily sessions win.</p>
     </div>
@@ -670,6 +718,8 @@ const GAMES = [
     up: (s,L) => s >= T.digits(L), down: (s,L) => s < Math.ceil(T.digits(L) / 2), targetText: L => "reach " + T.digits(L) },
   { id: "rotate",  emoji: "🔄", name: "Mental Rotation", desc: "Same shape or mirror image? Higher levels: bigger turns, less time.", unit: "pts",
     up: (s,L) => s >= T.rotate(L), down: (s,L) => s < T.rotate(L) / 3, targetText: L => T.rotate(L) + " pts" },
+  { id: "ufov",    emoji: "👁️", name: "Field of View",   desc: "Centre shape AND where the target flashed — without moving your eyes. Higher levels: clutter.", unit: "ms", lowerBetter: true,
+    up: (s,L) => s <= T.ufov(L), down: (s,L) => s > 400, targetText: L => "threshold ≤ " + T.ufov(L) + " ms" },
 ];
 const GAME = id => GAMES.find(g => g.id === id);
 
@@ -693,6 +743,12 @@ const T = {
   // 4-6, so 9 at Lv 10 is deliberately near the ceiling of normal performance.
   digits: L => 4 + Math.round((L - 1) * 0.55),
   rotate: L => 90 + 20 * (L - 1),
+  // A perceptual THRESHOLD in ms, found by staircase — the same measure the
+  // real UFOV reports. Difficulty comes from clutter, not from a moving target.
+  // Calibrated against the staircase's measured output: a 2-down-1-up rule
+  // settles on the ~71%-correct duration, which runs ~1.5x a 50% threshold.
+  // Lv10 (94ms with 42 distractors) therefore demands a genuinely fast observer.
+  ufov: L => Math.max(94, 220 - 14 * (L - 1)),
 };
 /* per-level game parameters */
 const P = {
@@ -711,6 +767,9 @@ const P = {
   rotateCells: L => Math.min(4 + Math.floor(L / 2), 9),
   rotateMaxAngle: L => Math.min(60 + 12 * (L - 1), 170),
   rotateMs: L => Math.max(3200, 7000 - 400 * (L - 1)),
+  // Subtest 3 of the real UFOV buries the peripheral target among 47 distractors;
+  // clutter is the escalation once divided attention alone is comfortable.
+  ufovClutter: L => L <= 3 ? 0 : Math.min(6 * (L - 3), 42),
 };
 
 const SECONDS_PER_UNIT = { schulte: true, trails: true };   // scored as a time, needs decimals
@@ -794,7 +853,7 @@ function enterStage() {
 }
 
 function startGame(id) {
-  const gameFn = ({ stroop, seq, math, schulte, react, nback, trails, digits, rotate })[id];
+  const gameFn = ({ stroop, seq, math, schulte, react, nback, trails, digits, rotate, ufov })[id];
   if (!gameFn) return;
   enterStage();
   lastPlayedId = id;
@@ -1583,6 +1642,155 @@ function rotate() {
   countdown(60, remaining => { time = remaining; tick(); },
     () => finish("rotate", score, score + " pts"));
   round();
+}
+
+/* ---------- USEFUL FIELD OF VIEW ----------
+   Adapted from the UFOV paradigm used in the ACTIVE trial. Identify a shape at
+   fixation AND localise a target flashed in the periphery, then a mask cuts the
+   percept off. The mask is what makes this valid on a small screen: a saccade
+   takes ~200ms to even begin, so anything under that cannot be looked at
+   directly — you have to take it in from one fixation.
+
+   Scored as a THRESHOLD, not points: a 2-down-1-up staircase drives the flash
+   duration and the session reports the duration you can still do. Lower is
+   better. Duration is the adaptive knob in the real test too — eccentricity is
+   fixed there, which is why a phone-sized field still trains the same thing. */
+function ufov() {
+  const L = gd("ufov").level;
+  const CLUTTER = P.ufovClutter(L);
+  // 24 trials (~100s). Simulated against known thresholds, 20 trials left the
+  // estimate too noisy (spurious level changes); 28 tightened it only slightly
+  // more but pushed the session past two minutes.
+  const TRIALS = 24;
+  const DIRS = 8;
+  const MIN_MS = 17, MAX_MS = 500;
+  let duration = 300, trial = 0, correct = 0, streak = 0;
+  const reversals = [];
+  let lastMove = 0;
+
+  const tick = () => {
+    stats().innerHTML = `<span>Lv <b>${L}</b></span><span>Trial <b>${Math.min(trial + 1, TRIALS)}/${TRIALS}</b></span>` +
+      `<span>Flash <b>${Math.round(duration)}ms</b></span><span>Right <b>${correct}</b></span>`;
+  };
+
+  const shell = () => {
+    arena().innerHTML = `
+      <div class="muted" id="uf-msg">Keep your eyes on the centre dot</div>
+      <div class="uf-stage" id="uf-stage"></div>`;
+  };
+
+  const stageEl = () => $("#uf-stage");
+  const place = (el, dir, radiusPct) => {
+    const a = (Math.PI * 2 * dir) / DIRS - Math.PI / 2;
+    el.style.left = (50 + Math.cos(a) * radiusPct) + "%";
+    el.style.top = (50 + Math.sin(a) * radiusPct) + "%";
+  };
+
+  const showFixation = () => {
+    $("#uf-msg").textContent = "Keep your eyes on the centre dot";
+    stageEl().innerHTML = `<div class="uf-fix">+</div>`;
+    later(showStimulus, 550);
+  };
+
+  let centreIsCircle = false, targetDir = 0;
+  const showStimulus = () => {
+    centreIsCircle = Math.random() < 0.5;
+    targetDir = Math.random() * DIRS | 0;
+    const bits = [`<div class="uf-centre ${centreIsCircle ? "circle" : "square"}"></div>`];
+    const tgt = `<div class="uf-target" id="uf-tgt"></div>`;
+    // Distractors sit on the same ring so they compete for attention rather
+    // than just filling empty space.
+    const junk = Array.from({ length: CLUTTER }, () => `<div class="uf-junk"></div>`).join("");
+    stageEl().innerHTML = bits.join("") + tgt + junk;
+    place($("#uf-tgt"), targetDir, 42);
+    stageEl().querySelectorAll(".uf-junk").forEach(el => {
+      const dir = Math.random() * DIRS;
+      const a = (Math.PI * 2 * dir) / DIRS - Math.PI / 2;
+      const r = 16 + Math.random() * 30;
+      el.style.left = (50 + Math.cos(a) * r) + "%";
+      el.style.top = (50 + Math.sin(a) * r) + "%";
+    });
+    later(showMask, Math.max(MIN_MS, Math.round(duration)));
+  };
+
+  const showMask = () => {
+    // Random clutter over the whole field wipes the after-image, so the answer
+    // has to come from what was actually perceived during the flash.
+    const bits = Array.from({ length: 46 }, () => {
+      const x = Math.random() * 100, y = Math.random() * 100;
+      const rot = Math.random() * 90 | 0;
+      return `<div class="uf-maskbit" style="left:${x}%;top:${y}%;transform:translate(-50%,-50%) rotate(${rot}deg)"></div>`;
+    }).join("");
+    stageEl().innerHTML = bits;
+    later(askCentre, 220);
+  };
+
+  const askCentre = () => {
+    $("#uf-msg").textContent = "What was in the centre?";
+    stageEl().innerHTML = `
+      <div class="uf-ask">
+        <button type="button" class="uf-2afc" data-c="circle"><span class="uf-swatch circle"></span>Circle</button>
+        <button type="button" class="uf-2afc" data-c="square"><span class="uf-swatch square"></span>Square</button>
+      </div>`;
+    stageEl().querySelectorAll(".uf-2afc").forEach(b => {
+      b.onclick = () => askWhere((b.dataset.c === "circle") === centreIsCircle);
+    });
+  };
+
+  const askWhere = centreOk => {
+    $("#uf-msg").textContent = "Where did the target flash?";
+    stageEl().innerHTML = `<div class="uf-fix dim">+</div>` +
+      Array.from({ length: DIRS }, (_, i) => `<button type="button" class="uf-dir" data-d="${i}"></button>`).join("");
+    stageEl().querySelectorAll(".uf-dir").forEach(b => {
+      place(b, +b.dataset.d, 42);
+      b.onclick = () => settle(centreOk && +b.dataset.d === targetDir);
+    });
+  };
+
+  const settle = ok => {
+    if (ok) { correct++; streak++; } else { streak = 0; }
+    // 2-down-1-up converges on ~71% correct — close to the 75% criterion the
+    // real test uses, and it settles fast enough for a 20-trial session.
+    let move = 0;
+    if (ok && streak >= 2) { duration = Math.max(MIN_MS, duration * 0.75); streak = 0; move = -1; }
+    else if (!ok) { duration = Math.min(MAX_MS, duration * 1.4); move = 1; }
+    if (move !== 0 && lastMove !== 0 && move !== lastMove) reversals.push(duration);
+    if (move !== 0) lastMove = move;
+
+    trial++;
+    tick();
+    $("#uf-msg").innerHTML = ok
+      ? `<span style="color:var(--good)">✓ Both right</span>`
+      : `<span style="color:var(--bad)">✗ Missed</span>`;
+    if (trial >= TRIALS) { later(done, 700); return; }
+    later(showFixation, 620);
+  };
+
+  const done = () => {
+    // Threshold = geometric mean of the reversals (log scale suits duration).
+    // Falls back to the final value if the staircase never turned around.
+    const used = reversals.length >= 2 ? reversals.slice(-6) : [duration];
+    const gm = Math.exp(used.reduce((s, v) => s + Math.log(v), 0) / used.length);
+    const ms = Math.round(gm);
+    finish("ufov", ms, ms + " ms");
+  };
+
+  shell();
+  tick();
+  // Estimate the field this screen can actually present, and say so rather than
+  // implying clinical geometry. 96 CSS px ~ 1 inch; assume ~32cm viewing.
+  // Measured synchronously on purpose: getBoundingClientRect already flushes
+  // layout, and requestAnimationFrame does not run while the page is hidden —
+  // which would leave the drill stuck on its intro until the app came back.
+  const px = stageEl().getBoundingClientRect().width * 0.42;
+  const deg = Math.round(Math.atan((px / 96 * 2.54) / 32) * 180 / Math.PI);
+  // The ring is circular, so its size is capped by the SHORTER axis — which in
+  // landscape is height minus chrome. Portrait therefore trains a wider field
+  // on a phone, and a laptop wider still.
+  const cramped = window.innerHeight < window.innerWidth && deg < 6;
+  $("#uf-msg").innerHTML = `Targets flash about <b>${deg}°</b> from centre on this screen. Keep your eyes on the <b>+</b>.` +
+    (cramped ? `<br><span style="color:var(--warn)">Turn the phone upright for a wider field.</span>` : "");
+  later(showFixation, cramped ? 2600 : 1600);
 }
 
 /* ---------- PROGRESS VIEW ---------- */
