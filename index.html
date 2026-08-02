@@ -402,10 +402,37 @@
   .uf-swatch.square { border-radius: 3px; }
   .uf-dir {
     position: absolute; transform: translate(-50%, -50%);
-    width: 15%; height: 15%; min-height: 0; padding: 0; border-radius: 50%;
+    width: 17%; height: 17%; min-height: 0; padding: 0; border-radius: 50%;
     background: var(--panel); border: 2px solid var(--accent);
   }
-  .uf-dir:active { background: var(--accent); }
+  /* MUST re-state the centring translate. The global `button:active` rule sets
+     transform: scale(.97), and being (0,1,1) it outranks .uf-dir (0,1,0) — so
+     on press the button jumped half its own width out from under the finger and
+     the release landed outside it, silently cancelling the tap. */
+  .uf-dir:active { transform: translate(-50%, -50%) scale(.94); background: var(--accent); }
+  .uf-dir.right { background: var(--good); border-color: var(--good); }
+  .uf-dir.wrong { background: var(--bad); border-color: var(--bad); }
+  /* Same trap as :active — `button:disabled` sets transform:none at (0,1,1),
+     which beat .uf-dir and threw every circle half its width outward the
+     instant the answer locked them. Re-state the centring here too. */
+  .uf-dir:disabled { opacity: 1; transform: translate(-50%, -50%); }
+  .uf-spot {
+    position: absolute; transform: translate(-50%, -50%);
+    width: 11%; height: 11%; border-radius: 50%;
+    border: 2px dashed var(--axis); box-sizing: border-box;
+  }
+  .uf-howto {
+    position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center;
+    gap: 11px; padding: 16px; text-align: left; overflow-y: auto;
+  }
+  .uf-step { display: flex; gap: 10px; align-items: flex-start; font-size: .84rem; line-height: 1.4; }
+  .uf-num {
+    flex: 0 0 auto; width: 21px; height: 21px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: .74rem; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .uf-note { font-size: .78rem; color: var(--muted); line-height: 1.4; }
+  .uf-howto button { align-self: center; margin-top: 2px; }
 
   /* Coach: the level-balance readout. The whole point of the mode is closing
      the gap between drills, so the spread has to be visible at a glance. */
@@ -1664,6 +1691,9 @@ function ufov() {
   const TRIALS = 24;
   const DIRS = 8;
   const MIN_MS = 17, MAX_MS = 500;
+  // Ring radius as a % of the stage. The response circles are 17% wide, so they
+  // reach RING + 8.5% from centre — keep that under 50% or they clip the edge.
+  const RING = 40;
   let duration = 300, trial = 0, correct = 0, streak = 0;
   const reversals = [];
   let lastMove = 0;
@@ -1686,10 +1716,17 @@ function ufov() {
     el.style.top = (50 + Math.sin(a) * radiusPct) + "%";
   };
 
+  // The eight candidate positions, shown while you fixate. Knowing where a
+  // target can appear is part of the task, not a hint — the real test shows the
+  // same spokes — and without them the response screen was unreadable.
+  const spots = () => Array.from({ length: DIRS }, (_, i) => `<div class="uf-spot" data-s="${i}"></div>`).join("");
+  const placeAll = sel => stageEl().querySelectorAll(sel).forEach(el => place(el, +(el.dataset.s ?? el.dataset.d), RING));
+
   const showFixation = () => {
-    $("#uf-msg").textContent = "Keep your eyes on the centre dot";
-    stageEl().innerHTML = `<div class="uf-fix">+</div>`;
-    later(showStimulus, 550);
+    $("#uf-msg").innerHTML = "Eyes on the <b>+</b> …";
+    stageEl().innerHTML = `<div class="uf-fix">+</div>` + spots();
+    placeAll(".uf-spot");
+    later(showStimulus, 700);
   };
 
   let centreIsCircle = false, targetDir = 0;
@@ -1702,7 +1739,7 @@ function ufov() {
     // than just filling empty space.
     const junk = Array.from({ length: CLUTTER }, () => `<div class="uf-junk"></div>`).join("");
     stageEl().innerHTML = bits.join("") + tgt + junk;
-    place($("#uf-tgt"), targetDir, 42);
+    place($("#uf-tgt"), targetDir, RING);
     stageEl().querySelectorAll(".uf-junk").forEach(el => {
       const dir = Math.random() * DIRS;
       const a = (Math.PI * 2 * dir) / DIRS - Math.PI / 2;
@@ -1738,12 +1775,27 @@ function ufov() {
   };
 
   const askWhere = centreOk => {
-    $("#uf-msg").textContent = "Where did the target flash?";
+    $("#uf-msg").innerHTML = "Tap where the <b style='color:var(--warn)'>yellow dot</b> flashed";
     stageEl().innerHTML = `<div class="uf-fix dim">+</div>` +
-      Array.from({ length: DIRS }, (_, i) => `<button type="button" class="uf-dir" data-d="${i}"></button>`).join("");
+      Array.from({ length: DIRS }, (_, i) => `<button type="button" class="uf-dir" data-d="${i}" aria-label="Position ${i + 1} of 8"></button>`).join("");
+    let taken = false;
     stageEl().querySelectorAll(".uf-dir").forEach(b => {
-      place(b, +b.dataset.d, 42);
-      b.onclick = () => settle(centreOk && +b.dataset.d === targetDir);
+      place(b, +b.dataset.d, RING);
+      b.onclick = () => {
+        if (taken) return;
+        taken = true;
+        const chosen = +b.dataset.d, hit = chosen === targetDir;
+        // Show where it actually was. Without this you never learn anything
+        // from a miss — you just get told you were wrong.
+        stageEl().querySelectorAll(".uf-dir").forEach(x => { x.disabled = true; });
+        b.classList.add(hit ? "right" : "wrong");
+        if (!hit) stageEl().querySelector(`.uf-dir[data-d="${targetDir}"]`).classList.add("right");
+        $("#uf-msg").innerHTML = hit
+          ? (centreOk ? `<span style="color:var(--good)">✓ Both right</span>`
+                      : `<span style="color:var(--warn)">Right spot — wrong centre shape</span>`)
+          : `<span style="color:var(--bad)">✗ It flashed at the green circle</span>`;
+        later(() => settle(centreOk && hit), 900);
+      };
     });
   };
 
@@ -1759,11 +1811,10 @@ function ufov() {
 
     trial++;
     tick();
-    $("#uf-msg").innerHTML = ok
-      ? `<span style="color:var(--good)">✓ Both right</span>`
-      : `<span style="color:var(--bad)">✗ Missed</span>`;
+    // The result message is already on screen from askWhere (which also reveals
+    // the true position); don't stomp on it here.
     if (trial >= TRIALS) { later(done, 700); return; }
-    later(showFixation, 620);
+    later(showFixation, 500);
   };
 
   const done = () => {
@@ -1777,20 +1828,31 @@ function ufov() {
 
   shell();
   tick();
-  // Estimate the field this screen can actually present, and say so rather than
-  // implying clinical geometry. 96 CSS px ~ 1 inch; assume ~32cm viewing.
   // Measured synchronously on purpose: getBoundingClientRect already flushes
   // layout, and requestAnimationFrame does not run while the page is hidden —
   // which would leave the drill stuck on its intro until the app came back.
   const px = stageEl().getBoundingClientRect().width * 0.42;
   const deg = Math.round(Math.atan((px / 96 * 2.54) / 32) * 180 / Math.PI);
   // The ring is circular, so its size is capped by the SHORTER axis — which in
-  // landscape is height minus chrome. Portrait therefore trains a wider field
-  // on a phone, and a laptop wider still.
+  // landscape is height minus chrome. Portrait trains a wider field on a phone.
   const cramped = window.innerHeight < window.innerWidth && deg < 6;
-  $("#uf-msg").innerHTML = `Targets flash about <b>${deg}°</b> from centre on this screen. Keep your eyes on the <b>+</b>.` +
-    (cramped ? `<br><span style="color:var(--warn)">Turn the phone upright for a wider field.</span>` : "");
-  later(showFixation, cramped ? 2600 : 1600);
+
+  // This drill needs teaching before it needs timing: two questions per trial,
+  // and the second one is meaningless until you know what you are pointing at.
+  $("#uf-msg").textContent = "How this one works";
+  stageEl().innerHTML = `
+    <div class="uf-howto">
+      <div class="uf-step"><span class="uf-num">1</span><span>Stare at the <b>+</b> in the middle and <b>don't move your eyes</b>.</span></div>
+      <div class="uf-step"><span class="uf-num">2</span><span>A <b>circle or square</b> flashes in the middle — and at the same instant a
+        <b style="color:var(--warn)">yellow dot</b> flashes on one of the dashed rings.</span></div>
+      <div class="uf-step"><span class="uf-num">3</span><span>It's gone in a blink. You'll be asked <b>both</b>: which shape was in the
+        middle, then <b>tap the ring</b> where the yellow dot was.</span></div>
+      <div class="uf-note">Catching the dot without looking straight at it is the whole point —
+        this screen shows it about <b>${deg}°</b> out from centre.${cramped
+          ? ` <span style="color:var(--warn)">Turn the phone upright for a wider field.</span>` : ""}</div>
+      <button class="big" id="uf-go">Start</button>
+    </div>`;
+  $("#uf-go").onclick = () => { $("#uf-go").disabled = true; showFixation(); };
 }
 
 /* ---------- PROGRESS VIEW ---------- */
