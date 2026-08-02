@@ -813,8 +813,14 @@ const scoreIndex = (id, score, level) => {
   const target = T[id](clampLevel(Number.isFinite(Number(level)) ? Number(level) : 1));
   if (!Number.isFinite(target) || target <= 0) return null;
   const value = Number(score);
-  if (game.lowerBetter) return value > 0 ? Math.round(target / value * 100) : null;
-  return Math.round(value / target * 100);
+  // Capped: a lower-is-better score can approach zero (a 27ms Field of View
+  // threshold against a 220ms target is 815%), which reads as nonsense and
+  // blows out the chart's Y axis for every other session. 300% is ample
+  // headroom — three times the level's target — and keeps the axis readable.
+  const raw = game.lowerBetter
+    ? (value > 0 ? target / value * 100 : null)
+    : value / target * 100;
+  return raw === null ? null : Math.min(300, Math.round(raw));
 };
 const peakIndex = (id, history) => history.reduce((best, h) => {
   const v = scoreIndex(id, h.score, h.level);
@@ -1696,6 +1702,7 @@ function ufov() {
   const RING = 40;
   let duration = 300, trial = 0, correct = 0, streak = 0;
   const reversals = [];
+  const presented = [];          // the flash duration actually used on each trial
   let lastMove = 0;
 
   const tick = () => {
@@ -1747,7 +1754,9 @@ function ufov() {
       el.style.left = (50 + Math.cos(a) * r) + "%";
       el.style.top = (50 + Math.sin(a) * r) + "%";
     });
-    later(showMask, Math.max(MIN_MS, Math.round(duration)));
+    const shown = Math.max(MIN_MS, Math.round(duration));
+    presented.push(shown);
+    later(showMask, shown);
   };
 
   const showMask = () => {
@@ -1819,11 +1828,26 @@ function ufov() {
 
   const done = () => {
     // Threshold = geometric mean of the reversals (log scale suits duration).
-    // Falls back to the final value if the staircase never turned around.
-    const used = reversals.length >= 2 ? reversals.slice(-6) : [duration];
+    //
+    // A run can legitimately produce fewer than two reversals at either
+    // extreme: never turning around because every answer was right, or never
+    // getting the two-in-a-row needed to step down. Falling back to the final
+    // duration then reports whichever rail the staircase was pinned against —
+    // 17ms or 500ms — which is an artifact of the bounds, not a measurement.
+    // Fall back to where the staircase actually SAT instead: the second half of
+    // the durations presented, which is meaningful in both of those cases.
+    const tail = presented.slice(Math.ceil(presented.length / 2));
+    const used = reversals.length >= 2 ? reversals.slice(-6)
+               : tail.length ? tail
+               : [duration];
     const gm = Math.exp(used.reduce((s, v) => s + Math.log(v), 0) / used.length);
     const ms = Math.round(gm);
-    finish("ufov", ms, ms + " ms");
+    // Spell out what the score came from. "Threshold 500ms" is baffling on its
+    // own; "you got 3 of 24 fully right" explains it instantly.
+    finish("ufov", ms, `${ms} ms` +
+      `<div class="muted" style="font-size:.8rem;font-weight:400;margin-top:7px">` +
+      `${correct} of ${TRIALS} trials fully correct — a trial counts only if you get` +
+      ` <b>both</b> the centre shape and the position</div>`);
   };
 
   shell();
