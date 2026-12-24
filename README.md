@@ -1,6 +1,6 @@
 # 🧠 Brain Gym
 
-Five brain-training drills that get harder as you do. One self-contained
+Thirteen brain-training exercises that adapt to you, with a short daily workout. One self-contained
 `index.html` — no build step, no dependencies, no network. Open it and play.
 
 ## Play
@@ -25,22 +25,26 @@ Five brain-training drills that get harder as you do. One self-contained
 | 🔀 **Trail Making** | **Shifting** — alternate 1→A→2→B→3→C… | seconds per step |
 | 🔁 **Sequence Memory** | Short-term span — repeat a growing pattern | longest sequence |
 | 🔟 **Reverse Digits** | Verbal working memory — recall digits backwards | longest span |
+| 🧑 **Names & Faces** | **Long-term memory** — meet people, recall them later, and again 1, 3 and 7 days on | % remembered |
+| 🚩 **Remember To** | **Prospective memory** — act on an instruction while busy with something else | % caught, less false flags |
+| 💡 **Pattern Reasoning** | **Reasoning** — work out what comes next | % right of 10 |
 | 🔄 **Mental Rotation** | Spatial reasoning — same object, or mirror image? | points in 60s |
 | 👁️ **Field of View** | Divided attention — centre shape *and* where a target flashed | threshold in ms |
 | ➗ **Math Sprint** | Processing speed — 60s of mental arithmetic | points in 60s |
 | 🔢 **Schulte Table** | Visual search — tap 1→N in order | seconds per cell |
 | ⚡ **Reaction Time** | Simple reaction — tap on green, ignore decoys | median of 5 trials |
 
-### Why these nine
+### Why these
 
 The first three map onto the [three core executive functions](https://www.semanticscholar.org/paper/The-Unity-and-Diversity-of-Executive-Functions-and-Miyake-Friedman/086a7d7e8315ce3d25e1a2a7a2602b1d2c60eb7a)
 (Miyake et al. 2000) — inhibition, updating and shifting — which are correlated
 but separable, so training one does not cover the others. Sequence Memory is
 *storage*, not updating: you hold a list and reproduce it, whereas n-back forces
 you to continuously discard and replace. Reverse Digits is the only verbal drill;
-Mental Rotation the only spatial one.
+Mental Rotation the only spatial one. Names & Faces is the only one that tests
+memory over minutes and days rather than seconds.
 
-Two implementation notes that matter for fairness:
+Implementation notes that matter for fairness:
 
 - **N-Back is scored as corrected hit rate** (hit % − false-alarm %), the standard
   n-back measure, not raw points. A points total cannot work here: the ceiling is
@@ -56,6 +60,11 @@ Two implementation notes that matter for fairness:
   do — the same measure the clinical test uses. Simulated against known
   thresholds, 24 trials keeps the estimate stable enough not to trigger spurious
   level changes; 20 was too noisy.
+
+- **Pattern Reasoning rejects ambiguous series.** Each question is checked against
+  every other simple rule that fits its terms. If one gives a different answer the
+  question is redrawn.
+- **Span tests allow two tries at each length**, so one slip is not read as a limit.
 
 ### Field of View and screen size
 
@@ -73,8 +82,10 @@ of the useful field is attentional rather than optical. The mask is what keeps i
 honest on any screen — a saccade takes ~200 ms to begin, so a sub-200 ms flash
 followed by a mask cannot be looked at directly.
 
-Each has ten levels. Beat the level's target and it steps up; struggle and it
-eases off, so the difficulty tracks your current ability.
+Each has ten levels. Beat the level's target and it steps up; miss it three times
+in a row, or miss it badly, and it eases off. (Without the three-miss rule levels
+only ratcheted upward: simulated, a steady player ended up on a level they beat 1%
+of the time. With it, about 22%.)
 
 Every drill opens with the same intro card — what it is, what you do, and what
 you're aiming for at your current level — and **nothing starts until you press
@@ -82,31 +93,20 @@ Start**. The card is level-aware: Dual N-Back tells you the actual N, Stroop
 shows the colours in play, Schulte names the grid size, Field of View reports
 the visual angle your screen can present.
 
-## 🎯 Coached workout — train the weakest link
+## Today's workout
 
-Left alone, most people grind the drill they are already good at. **Coached
-workout** picks for you, with one objective: **bring all five drills to the same
-level.**
+One exercise from each area (Focus, Speed, Memory, Reasoning), with Names & Faces
+wrapped around them: you meet people first and recall them last. It takes about
+eight minutes, has a clear finish, and keeps a streak. Doing an exercise from the
+menu ticks it off too.
 
-Each round it ranks the drills and starts the one holding the set back:
+## 🎯 Coach
 
-| Signal | Weight | Why |
-|---|---|---|
-| Levels behind the strongest drill | **100 per level** | dominant — this is the goal |
-| Never trained | 60 | an untrained drill is the biggest gap of all |
-| Least recently trained | 0–32 (by rank) | rotates fairly once levels are even |
-| Just played | −45 | vary the work… |
-
-…but the repeat penalty is smaller than a single level of gap, so a drill that
-is *still* behind after a session is deliberately served again rather than
-skipped for the sake of variety.
-
-Finish a drill and **Next exercise →** re-ranks and picks again, so you can keep
-going without choosing. The level bars at the top show the current spread, and
-the goal is simply to flatten them.
-
-Simulated over 120 coached sessions from a lopsided start (Lv 8 / 6 / 1 / 4 / 2),
-the spread closes from 7 to 0 and every drill gets trained.
+For training beyond the workout. The coach aims to bring every exercise to the
+same level, weighing how far behind one is against how long since you did it, and
+never repeats an exercise until three others have been done. Ranking on the gap
+alone got stuck: simulated, an exercise the player had plateaued on was served in
+114 of 150 sessions.
 
 ## Progress is measured against the level, not the raw score
 
@@ -131,7 +131,7 @@ and current capacity, so a drill that never gets harder stops producing benefit.
 - [Lövdén et al. 2010](https://www.semanticscholar.org/paper/A-theoretical-framework-for-the-study-of-adult-L%C3%B6vd%C3%A9n-B%C3%A4ckman/e5f2589e424ddee4cd4bb5bfb441c2e1f028481d) — the demand/capacity mismatch framework
 - [Jaeggi et al. 2008](https://www.pnas.org/doi/10.1073/pnas.0801268105) — adaptive training, dose-dependent gains
 - [Rebok et al. 2014](https://agsjournals.onlinelibrary.wiley.com/doi/abs/10.1111/jgs.12607) — ACTIVE trial, benefits at 10 years
-- [Redick et al. 2013](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0063614) — the sceptical counterweight
+- [Thompson et al. 2013](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0063614) — the sceptical counterweight
 
 **Honest caveat:** whether gains transfer beyond the trained skills is still
 debated. What is reliable is that you improve at what you train, and that

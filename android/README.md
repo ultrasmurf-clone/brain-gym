@@ -60,7 +60,7 @@ Studio, no network access:
 ## App details
 
 - Package `com.trionsystem.braingym`, label **Brain Gym**
-- Version 1.2 (`versionCode 3`)
+- Version 1.3 (`versionCode 4`)
 - `minSdk 26` (Android 8.0+), `targetSdk 36` (Android 16)
 - Fullscreen `WebView`, DOM storage on so scores persist in `localStorage`
 - General file/content/network loading disabled; only the packaged asset runs in-app

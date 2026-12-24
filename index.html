@@ -58,15 +58,48 @@
   h1 span { color: var(--accent); }
   .tagline { color: var(--muted); margin: 6px 0 16px; font-size: 0.95rem; text-align: center; }
 
-  .toolbar { width: 100%; max-width: 860px; display: flex; justify-content: flex-end; margin-bottom: 12px; }
+  .toolbar { width: 100%; max-width: 860px; display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 4px; }
 
-  .menu {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 14px;
-    width: 100%;
-    max-width: 860px;
+  .today {
+    width: 100%; max-width: 860px; margin-bottom: 12px; padding: 18px;
+    background: var(--panel); border: 1px solid #46539a; border-radius: var(--radius);
   }
+  .today-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .today h2 { font-size: 1.2rem; }
+  .streak { color: var(--warn); font-weight: 700; font-size: .92rem; }
+  .today-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; font-size: .82rem; }
+  .today-steps li { background: var(--panel2); border-radius: 8px; padding: 6px 10px; }
+  .today-steps li.done { color: var(--muted); }
+  .today-steps li b { color: var(--good); }
+  .today .big { width: 100%; margin-top: 14px; }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; width: 100%; max-width: 340px; }
+  .week span { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: .7rem; color: var(--muted); }
+  .week i {
+    width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--axis); font-style: normal;
+    font-weight: 800; font-size: .85rem; line-height: 22px; text-align: center; color: #0f1220;
+  }
+  .week .now { color: var(--text); font-weight: 700; }
+  .week .now i { border-color: var(--accent); }
+  .week .done i { background: var(--good); border-color: var(--good); }
+
+  .menu { width: 100%; max-width: 860px; }
+  .area-head { font-size: 1rem; margin: 16px 0 8px; }
+  .area-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .about { color: var(--muted); font-size: .75rem; margin-top: 14px; width: 100%; max-width: 860px; }
+
+  /* Names & Faces, Remember To, Pattern Reasoning */
+  .face { width: min(56vw, 210px, 34vh); height: auto; display: block; }
+  .nf-name { font-size: 2rem; font-weight: 800; }
+  .choices button.right { background: #1f7a4d; border-color: #1f7a4d; color: #fff; opacity: 1; }
+  .choices button.wrong { background: #a91e3c; border-color: #a91e3c; color: #fff; opacity: 1; }
+  .pm-rule { background: #2a251c; border: 1px solid #7d6632; border-radius: 10px; padding: 12px 16px; font-size: 1.05rem; line-height: 1.4; }
+  .pm-num { font-size: 4.2rem; font-weight: 800; line-height: 1; min-height: 1em; }
+  .choices .pm-flag { border-color: var(--warn); }
+  .ser { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .ser span { min-width: 46px; padding: 9px 8px; border-radius: 10px; background: var(--panel2); font-size: 1.35rem; font-weight: 700; text-align: center; }
+  .ser .ser-q { background: none; border: 2px dashed var(--accent); padding: 7px 6px; }
+  .ser-why { min-height: 96px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+
   .card {
     background: var(--panel);
     border: 1px solid #2b3358;
@@ -155,7 +188,7 @@
   .finish-hint { min-height: 1.15em; font-size: .78rem; color: var(--muted); }
   @keyframes finish-wake { from { opacity: .35; } to { opacity: 1; } }
 
-  /* Shared drill intro — the same shell for all ten. */
+  /* Shared drill intro — the same shell for every exercise. */
   .intro {
     display: flex; flex-direction: column; align-items: center; gap: 12px;
     width: 100%; max-width: 480px; text-align: center;
@@ -399,14 +432,13 @@
   .uf-centre.square { border-radius: 3px; }
   .uf-target {
     position: absolute; transform: translate(-50%, -50%);
-    width: 11%; height: 11%; border-radius: 50%;
-    background: var(--warn); box-shadow: 0 0 0 2px var(--bg);
+    width: 9.5%; height: 9.5%; border-radius: 50%; background: var(--warn);
   }
   .uf-junk {
     position: absolute; transform: translate(-50%, -50%);
-    width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent;
-    border-bottom: 9px solid var(--axis);
+    width: 9.5%; height: 9.5%; background: #b9c4ff; clip-path: polygon(50% 4%, 100% 96%, 0 96%);
   }
+  .uf-junk.alike { background: var(--warn); }
   .uf-maskbit {
     position: absolute; width: 13%; height: 13%; background: var(--axis); border-radius: 3px;
   }
@@ -479,8 +511,14 @@
     }
     h1 { font-size: 1.65rem; }
     .tagline { font-size: .88rem; }
-    .menu { grid-template-columns: 1fr; gap: 10px; }
-    .card { min-height: 0; padding: 15px 14px; }
+    .toolbar button { flex: 1; padding-inline: 8px; }
+    /* Thirteen full-size cards would be a very long scroll. Each exercise
+       explains itself before it starts, so the description can go. */
+    .area-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .card { min-height: 0; padding: 12px; }
+    .card .card-desc { display: none; }
+    .card .card-title { font-size: .98rem; }
+    .lv { top: 10px; right: 10px; }
     .stage { min-height: 0; padding: 16px 12px; gap: 14px; }
     .topbar { align-items: flex-start; flex-direction: column; }
     .topbar .stats { width: 100%; justify-content: center; font-size: .86rem; }
@@ -490,7 +528,8 @@
     .choices button { flex: 1 1 42%; min-width: 0; padding-inline: 8px; }
     .seq-grid { gap: 8px; }
     .react-pad { height: 200px; height: min(42dvh, 260px); }
-    .menu, .stage, .science, .toolbar, .notice { max-width: 620px; }
+    .choices.pm-keys button { flex: 1 1 42%; }
+    .choices.pm-keys .pm-flag { flex-basis: 100%; }
     .prog-tabs { flex-wrap: nowrap; justify-content: flex-start; width: 100%; overflow-x: auto; padding: 3px; }
     .prog-tabs button { flex: 0 0 auto; }
     .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -528,6 +567,12 @@
     .dg-pad button { height: 36px; font-size: 1rem; }
     .dg-pad button.dg-back { height: 30px; font-size: .9rem; }
     .rot-box { width: min(30vw, 118px, 40vh); }
+    .face { width: min(30vw, 130px, 34vh); }
+    .nf-name { font-size: 1.4rem; }
+    .pm-num { font-size: 2.8rem; }
+    .pm-rule { padding: 5px 12px; font-size: .88rem; }
+    .ser span { font-size: 1.1rem; padding: 6px; }
+    .ser-why { min-height: 48px; flex-direction: row; font-size: .85rem; }
     /* Intro cards carry the most text of any screen, so they are the first
        thing to overflow a landscape phone. Compact rather than scroll — a
        how-to you have to scroll to reach the Start button is worse. */
@@ -557,9 +602,11 @@
   <p class="tagline">Progressive overload for your brain: beat the target → level up. Struggle → it eases off.</p>
   <div class="notice hidden" id="storage-warning" role="status">Progress cannot be saved right now. This session will still work.</div>
 
+  <section class="today" id="today"></section>
+
   <div class="toolbar" id="toolbar">
-    <button class="ghost" onclick="showCoach()">🎯 Coached workout</button>
-    <button class="ghost" onclick="showProgress()">📈 My progress</button>
+    <button class="ghost" onclick="showCoach()">🎯 Coach</button>
+    <button class="ghost" onclick="showProgress()">📈 Progress</button>
     <button class="ghost" onclick="showBackup()">💾 Backup</button>
   </div>
 
@@ -568,14 +615,16 @@
   <details class="science" id="science">
     <summary>🧬 The science: train it like a muscle</summary>
     <div class="body">
-      <p><b>Overload drives adaptation.</b> The leading framework of brain plasticity (<a href="https://www.semanticscholar.org/paper/A-theoretical-framework-for-the-study-of-adult-L%C3%B6vd%C3%A9n-B%C3%A4ckman/e5f2589e424ddee4cd4bb5bfb441c2e1f028481d">Lövdén et al. 2010, <i>Psychological Bulletin</i></a>) says the brain only rewires when there's a sustained <b>mismatch between demand and your current capacity</b> — exactly like muscle. Too easy = no stimulus. That's why every drill here adapts: it keeps you just above your comfort zone.</p>
+      <p><b>Overload drives adaptation.</b> The leading framework of brain plasticity (<a href="https://www.semanticscholar.org/paper/A-theoretical-framework-for-the-study-of-adult-L%C3%B6vd%C3%A9n-B%C3%A4ckman/e5f2589e424ddee4cd4bb5bfb441c2e1f028481d">Lövdén et al. 2010, <i>Psychological Bulletin</i></a>) says the brain only rewires when there's a sustained <b>mismatch between demand and your current capacity</b> — exactly like muscle. Too easy = no stimulus. That's why every exercise here adapts: beat the target and it gets harder, miss three times in a row and it eases off.</p>
       <p><b>Adaptive training shows dose-dependent gains.</b> The landmark <a href="https://www.pnas.org/doi/10.1073/pnas.0801268105">Jaeggi et al. 2008 (<i>PNAS</i>)</a> study trained working memory with a task that got harder as you improved — more sessions, bigger gains.</p>
       <p><b>Gains can last a decade.</b> In the 2,800-person ACTIVE trial, ten sessions of adaptive speed-of-processing training still showed benefits <a href="https://agsjournals.onlinelibrary.wiley.com/doi/abs/10.1111/jgs.12607">10 years later (Rebok et al. 2014)</a> — and its clearest real-world effects were on everyday functioning and driving safety, not test scores.</p>
-      <p><b>On dementia, be careful what you conclude.</b> Only ACTIVE's <i>speed-of-processing</i> arm showed reduced dementia risk — memory and reasoning training showed none. At 20 years the effect held <i>only</i> for people who also did booster sessions (<a href="https://alz-journals.onlinelibrary.wiley.com/doi/10.1002/trc2.70197">Coe et al. 2026</a>: 25% lower risk with boosters, <b>no effect without</b>), booster attendance wasn't randomised, and the analysis is <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13364747/">methodologically disputed</a>. Treat it as suggestive, not settled. The <a href="https://www.thelancet.com/commissions-do/dementia-prevention-intervention-and-care">2024 Lancet Commission</a> puts the strong levers elsewhere — hearing, blood pressure, exercise, vision, sleep — and does not list cognitive training among them. <b>Field of View</b> is this app's closest relative to the trained task; nothing here is a substitute for those.</p>
-      <p><b>Cover the whole muscle group.</b> The standard model of executive function (<a href="https://www.semanticscholar.org/paper/The-Unity-and-Diversity-of-Executive-Functions-and-Miyake-Friedman/086a7d7e8315ce3d25e1a2a7a2602b1d2c60eb7a">Miyake et al. 2000</a>) separates three abilities: <b>inhibition</b>, <b>updating</b> and <b>shifting</b>. They're related but distinct, so training one doesn't cover the others — which is why this app has a drill for each: Stroop, Dual N-Back and Trail Making. The coached workout keeps them advancing together.</p>
+      <p><b>On dementia, be careful what you conclude.</b> Only ACTIVE's <i>speed-of-processing</i> arm showed reduced dementia risk — memory and reasoning training showed none. At 20 years the effect held <i>only</i> for people who also did booster sessions (<a href="https://alz-journals.onlinelibrary.wiley.com/doi/10.1002/trc2.70197">Coe et al. 2026</a>: 25% lower risk with boosters, <b>no effect without</b>), and the analysis is <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13364747/">disputed</a>. Boosters were <a href="https://www.eurekalert.org/news-releases/1115860">assigned at random</a>, but only among people who had finished at least 8 of the first 10 sessions. Treat it as suggestive, not settled. The <a href="https://www.thelancet.com/commissions-do/dementia-prevention-intervention-and-care">2024 Lancet Commission</a> puts the strong levers elsewhere — hearing, blood pressure, exercise, vision and social contact — and does not list cognitive training among them. <b>Field of View</b> is this app's closest relative to the trained task; nothing here is a substitute for those.</p>
+      <p><b>Cover the whole muscle group.</b> The standard model of executive function (<a href="https://www.semanticscholar.org/paper/The-Unity-and-Diversity-of-Executive-Functions-and-Miyake-Friedman/086a7d7e8315ce3d25e1a2a7a2602b1d2c60eb7a">Miyake et al. 2000</a>) separates three abilities: <b>inhibition</b>, <b>updating</b> and <b>shifting</b>. They're related but distinct, so training one doesn't cover the others — which is why this app has a drill for each: Stroop, Dual N-Back and Trail Making. The daily workout draws on every area.</p>
+      <p><b>Memory over days, not seconds.</b> Most exercises here test what you can hold for a moment. <b>Names &amp; Faces</b> asks again after a delay, then 1, 3 and 7 days later. A <a href="https://link.springer.com/10.1186/s13195-017-0264-8">trial of spaced recall on a tablet</a> found modest gains in people with mild memory problems. <b>Pattern Reasoning</b> is there because reasoning gains in ACTIVE also lasted ten years.</p>
       <p><b>Honest caveat:</b> whether gains transfer far beyond the trained skills is <a href="https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0063614">still debated</a>, and a <a href="https://link.springer.com/article/10.3758/s13423-016-1217-0">meta-analysis of n-back training</a> found much of the gain is specific to the trained task. More drills broaden what you train; they don't multiply general ability. What's reliable: you get better at what you train, and consistency beats intensity — same as the gym. Short daily sessions win.</p>
     </div>
   </details>
+  <p class="about" id="about">Brain Gym 1.3</p>
 
   <div class="stage" id="stage">
     <div class="topbar">
@@ -690,6 +739,10 @@ try {
 } catch (error) {
   storageAvailable = false;
 }
+/* Local calendar day as a plain integer, so "today" and "yesterday" follow the
+   player's own midnight and can be compared by subtraction. */
+const dayNo = (t = Date.now()) => Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / 86400000);
+const LOWER_BETTER = new Set(["schulte", "react", "trails", "ufov"]);
 const clampLevel = value => Math.min(MAXLV, Math.max(1, Math.trunc(value)));
 const normalizeRecord = (value, id) => {
   const source = value && typeof value === "object" ? value : {};
@@ -707,7 +760,7 @@ const normalizeRecord = (value, id) => {
     }));
   let best = source.best !== null && Number.isFinite(numericBest) ? numericBest : null;
   if (best === null && normalizedHistory.length) {
-    const lowerBetter = id === "schulte" || id === "react";
+    const lowerBetter = LOWER_BETTER.has(id);
     best = normalizedHistory.reduce(
       (current, item) => lowerBetter ? Math.min(current, item.score) : Math.max(current, item.score),
       normalizedHistory[0].score);
@@ -722,14 +775,47 @@ const normalizeRecord = (value, id) => {
     history: normalizedHistory,
   };
 };
-const sourceGames = parsedDb && parsedDb.games && typeof parsedDb.games === "object" ? parsedDb.games : {};
-const db = { version: 2, games: {} };
-Object.keys(sourceGames).forEach(id => { db.games[id] = normalizeRecord(sourceGames[id], id); });
+const db = { version: 3, games: {}, names: null, daily: null, days: [] };
+const UNDO_KEY = "braingym_before_restore";
 const gd = id => db.games[id] || (db.games[id] = normalizeRecord(null, id));
 const showStorageWarning = message => {
   const warning = $("#storage-warning");
   if (message) warning.textContent = message;
   warning.classList.remove("hidden");
+};
+const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+const readGames = source => {
+  const from = source && source.games && typeof source.games === "object" ? source.games : {}, out = {};
+  GAMES.forEach(g => { if (from[g.id]) out[g.id] = normalizeRecord(from[g.id], g.id); });
+  return out;
+};
+/* Backups are pasted text, and names end up in the page, so only names and faces
+   this app could have made itself are let through. */
+const readPerson = p => p && NAME_LIST.includes(p.name) && Array.isArray(p.f) && p.f.length === FACE_RANGE.length &&
+  p.f.every((v, i) => isInt(v, 0, FACE_RANGE[i] - 1)) ? { name: p.name, f: p.f.slice() } : null;
+const readNames = source => {
+  const from = source && source.names && typeof source.names === "object" ? source.names : {};
+  const deck = (Array.isArray(from.deck) ? from.deck : []).map(p => {
+    const person = readPerson(p);
+    return person && isInt(p.stage, 0, REVIEW_DAYS.length - 1) && isInt(p.due, 0, 1e6) ? { ...person, stage: p.stage, due: p.due } : null;
+  }).filter(Boolean).slice(0, DECK_MAX);
+  const q = from.pending, people = q && Array.isArray(q.people) ? q.people.map(readPerson).filter(Boolean) : [];
+  const pending = people.length && Number.isFinite(q.t)
+    ? { t: Math.min(q.t, Date.now()), people, total: isInt(q.total, 0, 99) ? q.total : 0, right: isInt(q.right, 0, 99) ? Math.min(q.right, isInt(q.total, 0, 99) ? q.total : 0) : 0 } : null;
+  const c = from.carry;
+  return { deck, pending, carry: c && isInt(c.day, 0, 1e6) && isInt(c.right, 0, 99) && isInt(c.total, c.right, 99) ? { day: c.day, right: c.right, total: c.total } : null };
+};
+const readDaily = source => {
+  const d = source && source.daily;
+  if (!d || !isInt(d.day, 0, 1e6) || !Array.isArray(d.plan) || !Array.isArray(d.done)) return null;
+  const plan = d.plan.filter((id, i, all) => id !== "names" && GAME(id) && all.indexOf(id) === i);
+  return plan.length === AREAS.length ? { day: d.day, plan, done: ["learn", ...plan, "recall"].filter(s => d.done.includes(s)) } : null;
+};
+const loadDb = source => {
+  db.games = readGames(source);
+  db.names = readNames(source);
+  db.daily = readDaily(source);
+  db.days = (source && Array.isArray(source.days) ? source.days : []).filter(d => isInt(d, 0, 1e6)).slice(-400);
 };
 const persist = () => {
   try {
@@ -756,27 +842,34 @@ const shuffled = values => {
 
 /* ---------- game registry + difficulty curves ---------- */
 const GAMES = [
-  { id: "stroop",  emoji: "🎨", name: "Stroop Test",     desc: "Tap the ink colour, not the word. Higher levels: more colours, less time.", unit: "pts",
+  { id: "stroop",  area: "Focus", emoji: "🎨", name: "Stroop Test",     desc: "Tap the ink colour, not the word. Higher levels: more colours, less time.", unit: "pts",
     up: (s,L) => s >= T.stroop(L), down: (s,L) => s < T.stroop(L)/3, targetText: L => T.stroop(L) + " pts" },
-  { id: "seq",     emoji: "🔁", name: "Sequence Memory", desc: "Repeat the growing pattern. Higher levels: longer starts, faster playback.", unit: "lvl",
+  { id: "seq",     area: "Memory", emoji: "🔁", name: "Sequence Memory", desc: "Repeat the growing pattern. Higher levels: longer starts, faster playback.", unit: "lvl",
     up: (s,L) => s >= T.seq(L), down: (s,L) => s < Math.ceil(T.seq(L)/2), targetText: L => "reach " + T.seq(L) },
-  { id: "math",    emoji: "➗", name: "Math Sprint",     desc: "60 seconds of arithmetic. Higher levels: bigger numbers, ÷ and two-step sums.", unit: "pts",
+  { id: "math",    area: "Speed", emoji: "➗", name: "Math Sprint",     desc: "60 seconds of arithmetic. Higher levels: bigger numbers, ÷ and two-step sums.", unit: "pts",
     up: (s,L) => s >= T.math(L), down: (s,L) => s < T.math(L)/3, targetText: L => T.math(L) + " pts" },
-  { id: "schulte", emoji: "🔢", name: "Schulte Table",   desc: "Tap the numbers in order, fast. Higher levels: bigger grids, tighter times.", unit: "s/cell", lowerBetter: true,
+  { id: "schulte", area: "Speed", emoji: "🔢", name: "Schulte Table",   desc: "Tap the numbers in order, fast. Higher levels: bigger grids, tighter times.", unit: "s/cell", lowerBetter: true,
     up: (s,L) => s <= T.schulte(L), down: (s,L) => s > 3.0, targetText: L => "≤ " + T.schulte(L).toFixed(2) + " s/cell" },
-  { id: "react",   emoji: "⚡", name: "Reaction Time",   desc: "Tap on green. Higher levels: red decoys and shrinking tap windows.", unit: "ms", lowerBetter: true,
-    up: (s,L) => s <= T.react(L), down: (s,L) => s > 900, targetText: L => "median ≤ " + T.react(L) + " ms" },
-  { id: "nback",   emoji: "🧩", name: "Dual N-Back",     desc: "Flag when position or letter repeats from N steps back. Higher levels: bigger N.", unit: "% acc",
+  { id: "react",   area: "Speed", emoji: "⚡", name: "Reaction Time",   desc: "Tap on green. Higher levels: red decoys and shrinking tap windows.", unit: "ms", lowerBetter: true,
+    up: (s,L) => s <= T.react(L), down: (s,L) => s >= 900, targetText: L => "median ≤ " + T.react(L) + " ms" },
+  { id: "nback",   area: "Memory", emoji: "🧩", name: "Dual N-Back",     desc: "Flag when position or letter repeats from N steps back. Higher levels: bigger N.", unit: "% acc",
     up: (s,L) => s >= T.nback(L), down: (s,L) => s < T.nback(L) / 2, targetText: L => T.nback(L) + "% accuracy" },
-  { id: "trails",  emoji: "🔀", name: "Trail Making",    desc: "Alternate 1→A→2→B→3→C… Higher levels: more pairs, tighter times.", unit: "s/step", lowerBetter: true,
+  { id: "trails",  area: "Focus", emoji: "🔀", name: "Trail Making",    desc: "Alternate 1→A→2→B→3→C… Higher levels: more pairs, tighter times.", unit: "s/step", lowerBetter: true,
     up: (s,L) => s <= T.trails(L), down: (s,L) => s > 3.5, targetText: L => "≤ " + T.trails(L).toFixed(2) + " s/step" },
-  { id: "digits",  emoji: "🔟", name: "Reverse Digits",  desc: "Recall the digits backwards. Higher levels: longer starts, faster display.", unit: "span",
+  { id: "digits",  area: "Memory", emoji: "🔟", name: "Reverse Digits",  desc: "Recall the digits backwards. Higher levels: longer starts, faster display.", unit: "span",
     up: (s,L) => s >= T.digits(L), down: (s,L) => s < Math.ceil(T.digits(L) / 2), targetText: L => "reach " + T.digits(L) },
-  { id: "rotate",  emoji: "🔄", name: "Mental Rotation", desc: "Same shape or mirror image? Higher levels: bigger turns, less time.", unit: "pts",
+  { id: "rotate",  area: "Reasoning", emoji: "🔄", name: "Mental Rotation", desc: "Same shape or mirror image? Higher levels: bigger turns, less time.", unit: "pts",
     up: (s,L) => s >= T.rotate(L), down: (s,L) => s < T.rotate(L) / 3, targetText: L => T.rotate(L) + " pts" },
-  { id: "ufov",    emoji: "👁️", name: "Field of View",   desc: "Centre shape AND where the target flashed — without moving your eyes. Higher levels: clutter.", unit: "ms", lowerBetter: true,
+  { id: "ufov",    area: "Focus", emoji: "👁️", name: "Field of View",   desc: "Centre shape AND where the target flashed — without moving your eyes. Higher levels: clutter.", unit: "ms", lowerBetter: true,
     up: (s,L) => s <= T.ufov(L), down: (s,L) => s > 400, targetText: L => "threshold ≤ " + T.ufov(L) + " ms" },
+  { id: "names",   area: "Memory", emoji: "🧑", name: "Names & Faces", desc: "Meet some people now, recall them later, and again tomorrow. Higher levels: more people.", unit: "%",
+    up: (s,L) => s >= T.names(L), down: (s,L) => s < T.names(L) / 2, targetText: L => T.names(L) + "% remembered" },
+  { id: "prosp",   area: "Memory", emoji: "🚩", name: "Remember To", desc: "Keep an instruction in mind while busy with something else. Higher levels: trickier instructions.", unit: "%",
+    up: (s,L) => s >= T.prosp(L), down: (s,L) => s < T.prosp(L) / 2, targetText: L => T.prosp(L) + "%" },
+  { id: "reason",  area: "Reasoning", emoji: "💡", name: "Pattern Reasoning", desc: "Work out what comes next. Higher levels: rules that hide inside each other.", unit: "%",
+    up: (s,L) => s >= T.reason(L), down: (s,L) => s < T.reason(L) / 2, targetText: L => T.reason(L) + "% right" },
 ];
+const AREAS = ["Focus", "Speed", "Memory", "Reasoning"];
 const GAME = id => GAMES.find(g => g.id === id);
 
 /* level-up targets (the "next weight on the bar") */
@@ -805,6 +898,11 @@ const T = {
   // settles on the ~71%-correct duration, which runs ~1.5x a 50% threshold.
   // Lv10 (94ms with 42 distractors) therefore demands a genuinely fast observer.
   ufov: L => Math.max(94, 220 - 14 * (L - 1)),
+  // More people arrive every other level; the bar relaxes when they do.
+  names: L => L === 10 ? 90 : (L % 2 === 1 ? 75 : 85),
+  prosp: L => 60 + 3 * (L - 1),
+  // Ten questions, five options: guessing averages 20%.
+  reason: L => L % 2 === 1 ? 70 : 80,
 };
 /* per-level game parameters */
 const P = {
@@ -825,7 +923,11 @@ const P = {
   rotateMs: L => Math.max(3200, 7000 - 400 * (L - 1)),
   // Subtest 3 of the real UFOV buries the peripheral target among 47 distractors;
   // clutter is the escalation once divided attention alone is comfortable.
-  ufovClutter: L => L <= 3 ? 0 : Math.min(6 * (L - 3), 42),
+  ufovClutter: L => L <= 3 ? 0 : Math.min(6 * (L - 3), 38),
+  namesCount: L => 3 + Math.ceil(L / 2),             // Lv1-2: 4 people … Lv9-10: 8
+  namesOptions: L => Math.min(5 + Math.ceil(L / 3), 8),
+  prospPace: L => 2600 - 120 * (L - 1),
+  reasonMs: L => 40000 - 1500 * (L - 1),
 };
 
 const SECONDS_PER_UNIT = { schulte: true, trails: true };   // scored as a time, needs decimals
@@ -851,42 +953,64 @@ const scoreIndex = (id, score, level) => {
     : value / target * 100;
   return raw === null ? null : Math.min(300, Math.round(raw));
 };
-const peakIndex = (id, history) => history.reduce((best, h) => {
-  const v = scoreIndex(id, h.score, h.level);
-  return v === null ? best : (best === null ? v : Math.max(best, v));
+/* Best result AT a given level. An all-time best across levels was set once, on
+   an easy early level, and could then never be beaten again. */
+const bestAt = (id, level) => gd(id).history.reduce((best, h) => {
+  if (h.level !== level) return best;
+  return best === null || (GAME(id).lowerBetter ? h.score < best : h.score > best) ? h.score : best;
 }, null);
+
+/* One hit on the target moves you up. Coming down used to need a collapse to
+   about a third of the target, so levels only ratcheted upward: simulated, a
+   steady player ended up on a level they beat 1% of the time. Three misses in a
+   row at a level now eases it off as well. Call AFTER the session is recorded. */
+const EASE_AFTER = 3;
+function levelDelta(id, score, L) {
+  const game = GAME(id), H = gd(id).history;
+  if (game.up(score, L)) return L < MAXLV ? 1 : 0;
+  if (L <= 1) return 0;
+  if (game.down(score, L)) return -1;
+  const tail = H.slice(-EASE_AFTER);
+  return tail.length === EASE_AFTER && tail.every(h => h.level === L && !game.up(h.score, L)) ? -1 : 0;
+}
 
 /* ---------- menu ---------- */
 function renderMenu() {
-  $("#menu").innerHTML = GAMES.map(g => {
-    const r = gd(g.id);
-    const sessions = r.sessions;
-    const peak = peakIndex(g.id, r.history);
+  renderToday();
+  const card = g => {
+    const r = gd(g.id), best = bestAt(g.id, r.level);
+    const note = g.id === "names" && namesStatus() ? namesStatus()
+      : best !== null ? `Best at this level: ${fmtScore(g.id, best)} ${g.unit}`
+      : r.sessions ? "New level" : "Not tried yet";
     return `<button type="button" class="card" onclick="startGame('${g.id}')">
       <span class="lv">Lv ${r.level}</span>
       <span class="emoji" aria-hidden="true">${g.emoji}</span>
       <span class="card-title">${g.name}</span>
       <span class="card-desc">${g.desc}</span>
-      <span class="best">${peak === null ? "No record yet" : (peak > 0 ? "🏆 " : "") + "Peak: " + peak + "% of target"}${sessions ? " · " + sessions + " session" + (sessions > 1 ? "s" : "") : ""}</span>
+      <span class="best">${note}</span>
     </button>`;
-  }).join("");
+  };
+  $("#menu").innerHTML = AREAS.map(area => `<section class="area">
+      <h2 class="area-head">${area}</h2>
+      <div class="area-grid">${GAMES.filter(g => g.area === area).map(card).join("")}</div>
+    </section>`).join("");
 }
 
 function goMenu() {
   const wasInStage = $("#stage").classList.contains("active");
   closeKeyOverlay();
-  coachMode = false;
+  mode = null;
   clearTimers();
   document.body.classList.remove("in-stage");
   $("#stage").classList.remove("active");
-  $("#menu").style.display = "grid";
+  ["#today", "#menu", "#science", "#about"].forEach(s => { $(s).style.display = "block"; });
   $("#toolbar").style.display = "flex";
-  $("#science").style.display = "block";
   renderMenu();
   if (wasInStage) {
+    window.scrollTo(0, 0);
     requestAnimationFrame(() => {
-      const firstCard = $(".card");
-      if (firstCard) firstCard.focus();
+      const first = $("#today button");
+      if (first) first.focus({ preventScroll: true });
     });
   }
 }
@@ -899,13 +1023,15 @@ function closeKeyOverlay() {
   if (keyPaused) { keyPaused = false; resumeTimers(); }
 }
 
-function enterStage() {
+/* What the player is in the middle of: null (picked something themselves),
+   "coach", or "workout". Decides where the results screen leads next. */
+let mode = null;
+
+function enterStage(nextMode = null) {
   closeKeyOverlay();
-  coachMode = false;   // re-set by showCoach/coachStart for a coached run
+  mode = nextMode;
   clearTimers();
-  $("#menu").style.display = "none";
-  $("#toolbar").style.display = "none";
-  $("#science").style.display = "none";
+  ["#today", "#menu", "#toolbar", "#science", "#about"].forEach(s => { $(s).style.display = "none"; });
   $("#stage").classList.add("active");
   document.body.classList.add("in-stage");
   // Move focus into the new view: otherwise focus stays on the now-hidden card
@@ -914,11 +1040,11 @@ function enterStage() {
   arena().focus({ preventScroll: true });
 }
 
-function startGame(id) {
-  const gameFn = ({ stroop, seq, math, schulte, react, nback, trails, digits, rotate, ufov })[id];
+function startGame(id, nextMode = null) {
+  const gameFn = ({ stroop, seq, math, schulte, react, nback, trails, digits, rotate, ufov, names, prosp, reason })[id];
   if (!gameFn) return;
-  enterStage();
-  lastPlayedId = id;
+  enterStage(nextMode);
+  window.scrollTo(0, 0);
   gameFn();
 }
 
@@ -927,16 +1053,17 @@ function startGame(id) {
    for, then Start. Nothing may run before Start — each drill therefore passes
    its own kick-off as `begin`, and must not schedule timers or countdowns
    until that fires. */
-function drillIntro(id, { steps, extra = "", note = "", begin }) {
+function drillIntro(id, { steps, extra = "", note = "", start = "Start", begin }) {
   const game = GAME(id), L = gd(id).level;
+  const at = mode === "workout" ? workoutPosition() : null;
   arena().innerHTML = `
     <div class="intro">
       <div class="intro-head"><span aria-hidden="true">${game.emoji}</span> ${game.name}</div>
-      <div class="intro-meta">Level ${L}${L === MAXLV ? " (max)" : ""} · aiming for ${game.targetText(L)}</div>
+      <div class="intro-meta">${at ? `Step ${at.n} of ${at.of} · ` : ""}Level ${L}${L === MAXLV ? " (max)" : ""} · aiming for ${game.targetText(L)}</div>
       <ol class="intro-steps">${steps.map(s => `<li>${s}</li>`).join("")}</ol>
       ${extra}
       ${note ? `<div class="intro-note">${note}</div>` : ""}
-      <button class="big" id="intro-go">Start</button>
+      <button class="big" id="intro-go">${start}</button>
     </div>`;
   const go = $("#intro-go");
   go.onclick = () => { go.disabled = true; begin(); };
@@ -947,26 +1074,28 @@ function drillIntro(id, { steps, extra = "", note = "", begin }) {
 function finish(id, score, label) {
   clearTimers();
   const game = GAME(id), rec = gd(id), L = rec.level;
-  const priorPeak = peakIndex(id, rec.history);   // must be read BEFORE this session is pushed
+  const priorBest = bestAt(id, L);                // must be read BEFORE this session is pushed
   const idx = scoreIndex(id, score, L);
   rec.history.push({ t: Date.now(), score, level: L });
   rec.sessions++;
   if (rec.history.length > HISTORY_LIMIT) rec.history.splice(0, rec.history.length - HISTORY_LIMIT);
   if (rec.best === null || (game.lowerBetter ? score < rec.best : score > rec.best)) rec.best = score;
-  // A record is a new PEAK against the level's own target, not a bigger raw
-  // number — otherwise levelling up would make records impossible to beat.
-  const isRecord = idx !== null && (priorPeak === null || idx > priorPeak);
+  // Only against earlier tries at the SAME level: raw scores do not compare
+  // across levels, and a first visit to a level has nothing to beat.
+  const isRecord = priorBest !== null && (game.lowerBetter ? score < priorBest : score > priorBest);
 
-  let delta = 0;
-  if (game.up(score, L) && L < MAXLV) delta = 1;
-  else if (L > 1 && game.down(score, L)) delta = -1;
+  const delta = levelDelta(id, score, L);
   rec.level = L + delta;
+  // Names & Faces is two workout steps; finishing it is always the recall half.
+  // Without today's learning it was an older set, which is not today's step.
+  if (id !== "names") markStep(id);
+  else if (today().done.includes("learn")) markStep("recall");
   const saved = persist();
 
   const lvmsg = delta > 0
     ? `<div class="lvmsg up">⬆️ Level up! Now Lv ${rec.level}${rec.level === MAXLV ? " (max)" : ""}</div>`
     : delta < 0
-    ? `<div class="lvmsg down">⬇️ Eased back to Lv ${rec.level} — rebuild the base</div>`
+    ? `<div class="lvmsg down">⬇️ Eased back to Lv ${rec.level} so you can build up again</div>`
     : L === MAXLV
     ? `<div class="lvmsg stay">Max level · target: ${game.targetText(L)}</div>`
     : `<div class="lvmsg stay">Level-up target: ${game.targetText(L)}</div>`;
@@ -974,14 +1103,12 @@ function finish(id, score, label) {
   arena().innerHTML = `
     <div class="bigtext">${label}</div>
     ${idx === null ? "" : `<div class="muted">${idx}% of the Lv ${L} target</div>`}
-    ${isRecord ? '<div style="color:var(--warn);font-weight:700;font-size:1.1rem">🏆 New personal best!</div>' : ''}
+    ${isRecord ? '<div style="color:var(--warn);font-weight:700;font-size:1.1rem">🏆 Your best yet at this level!</div>' : ''}
     ${lvmsg}
     ${saved ? "" : '<div class="muted">This result could not be saved.</div>'}
-    <div class="muted">Peak: ${peakIndex(id, rec.history)}% of target · best raw ${fmtScore(id, rec.best)} ${game.unit}</div>
+    <div class="muted">Best at Lv ${L}: ${fmtScore(id, bestAt(id, L))} ${game.unit}</div>
     <div class="finish-actions" id="finish-actions">
-      ${coachMode
-        ? `<button class="big" onclick="showCoach()">Next exercise →</button>`
-        : `<button class="big" onclick="startGame('${id}')">Play again</button>`}
+      ${nextButton() || `<button class="big" onclick="startGame('${id}')">Play again</button>`}
       <button class="big ghost" onclick="showProgress('${id}')">📈 Progress</button>
       <button class="big ghost" onclick="goMenu()">Menu</button>
     </div>
@@ -996,6 +1123,16 @@ function finish(id, score, label) {
    Deliberately a plain setTimeout, not the pausable `later`: clearTimers() must
    never be able to strand these buttons disabled. */
 const FINISH_LOCKOUT_MS = 1000;
+/* The way onward when the player is inside a workout or being coached. */
+function nextButton() {
+  if (mode === "coach") return `<button class="big" onclick="showCoach()">Next exercise</button>`;
+  if (mode !== "workout") return "";
+  const step = nextStep();
+  if (!step) return `<button class="big" onclick="workoutNext()">Finish workout</button>`;
+  const g = GAME(step === "learn" || step === "recall" ? "names" : step);
+  return `<button class="big" onclick="workoutNext()">Next: ${g.name}</button>`;
+}
+
 function armFinishActions() {
   const holder = $("#finish-actions"), hint = $("#finish-hint");
   if (!holder) return;
@@ -1135,7 +1272,7 @@ function seq() {
   // Higher levels START at a longer sequence, so "attempt - 1" credited the
   // player with lengths they never actually reproduced (fail on the first tile
   // at Lv 9 and it recorded 4). Only count sequences genuinely completed.
-  let sequence = [], attempt = 0, phase = "idle", completedLength = 0;
+  let sequence = [], attempt = 0, phase = "idle", completedLength = 0, missed = false;
   const draw = () => {
     arena().innerHTML = `
       <div class="muted" id="seqmsg" aria-live="polite">Watch the pattern…</div>
@@ -1174,6 +1311,7 @@ function seq() {
           if (pos === sequence.length) {
             phase = "transition";
             completedLength = sequence.length;   // genuinely reproduced
+            missed = false;
             disableCells(true);
             sequence.push(Math.random() * 9 | 0);
             later(playback, 700);
@@ -1182,6 +1320,15 @@ function seq() {
           phase = "finished";
           disableCells(true);
           flash(i, "err", 500);
+          // Span tests allow two tries at each length, so that one slip is not
+          // mistaken for a limit. A fresh pattern, or it would just be practice.
+          if (!missed) {
+            missed = true;
+            $("#seqmsg").textContent = "Not quite. One more try with a new pattern.";
+            sequence = Array.from({ length: sequence.length }, () => Math.random() * 9 | 0);
+            later(playback, 1500);
+            return;
+          }
           const reached = completedLength;
           later(() => finish("seq", reached, "Length " + reached), 700);
         }
@@ -1192,7 +1339,7 @@ function seq() {
     steps: [
       "Tiles light up one after another — <b>watch the order</b>.",
       "When it's your turn, tap the tiles back in the <b>same order</b>.",
-      "Get it right and the pattern grows by one. A single wrong tile ends the run."
+      "Get it right and the pattern grows by one. Two misses at the same length end the run."
     ],
     note: `Your score is the longest pattern you reproduced. This level starts at
       <b>${P.seqStart(L)}</b> tile${P.seqStart(L) > 1 ? "s" : ""} and plays back faster than the last.`,
@@ -1468,6 +1615,10 @@ function nback() {
 
   let idx = -1, hits = 0, misses = 0, falseAlarms = 0, matches = 0, nonMatches = 0;
   let posClaimed = false, letterClaimed = false;
+  // Answers count only while a trial is live. In the short gap between trials a
+  // late tap used to be booked against the NEXT square, before it had appeared,
+  // and then blocked the real answer to it.
+  let live = false;
 
   const tick = () => {
     stats().innerHTML = `<span>Lv <b>${L}</b></span><span>N <b>${N}</b></span>` +
@@ -1490,7 +1641,7 @@ function nback() {
   };
 
   const claim = which => {
-    if (idx < 0 || idx >= TRIALS) return;
+    if (!live) return;
     if (which === "pos") { if (posClaimed) return; posClaimed = true; $("#nb-pos").classList.add("armed"); }
     else { if (letterClaimed) return; letterClaimed = true; $("#nb-let").classList.add("armed"); }
   };
@@ -1509,6 +1660,7 @@ function nback() {
   };
 
   const nextTrial = () => {
+    live = false;
     if (idx >= 0) settleTrial();
     idx++;
     if (idx >= TRIALS) {
@@ -1529,6 +1681,7 @@ function nback() {
       const cell = cells[cur.pos];
       cell.classList.add("lit");
       cell.querySelector(".nb-letter").textContent = cur.letter;
+      live = true;
       tick();
       later(() => { cell.classList.remove("lit"); cell.querySelector(".nb-letter").textContent = ""; }, STIM);
       later(nextTrial, PACE);
@@ -1631,7 +1784,7 @@ function trails() {
 function digits() {
   const L = gd("digits").level;
   const PACE = P.digitsPace(L);
-  let span = P.digitsStart(L), best = 0, sequence = [], entry = [], phase = "idle";
+  let span = P.digitsStart(L), best = 0, sequence = [], entry = [], phase = "idle", missed = false;
 
   const drawPad = () => {
     arena().innerHTML = `
@@ -1686,11 +1839,13 @@ function digits() {
     const ok = entry.every((d, i) => d === want[i]);
     if (ok) {
       best = span;
+      missed = false;
       $("#dg-msg").innerHTML = `<span style="color:var(--good)">✓ Correct</span>`;
       span++;
       later(present, 850);
     } else {
-      $("#dg-msg").innerHTML = `<span style="color:var(--bad)">✗ It was ${want.join(" ")}</span>`;
+      $("#dg-msg").innerHTML = `<span style="color:var(--bad)">✗ It was ${want.join(" ")}</span>` + (missed ? "" : "<br>One more try with new digits.");
+      if (!missed) { missed = true; later(present, 2200); return; }   // two tries per length, as in span tests
       later(() => finish("digits", best, "Span " + best), 1600);
     }
   };
@@ -1699,7 +1854,7 @@ function digits() {
     steps: [
       "Digits appear one at a time in the middle — remember them.",
       "Then key them in <b>backwards</b>: last digit first.",
-      "Get it right and the next sequence is one digit longer. One mistake ends the run."
+      "Get it right and the next sequence is one digit longer. Two misses at the same length end the run."
     ],
     note: `Starts at <b>${span}</b> digits this level. Reversing is the point — holding a list is
       memory, flipping it is <b>working</b> memory. Use ⌫ if you mis-tap.`,
@@ -1848,7 +2003,8 @@ function ufov() {
   // more but pushed the session past two minutes.
   const TRIALS = 24;
   const DIRS = 8;
-  const MIN_MS = 17, MAX_MS = 500;
+  // Two frames at 60Hz. A one-frame timeout can fall between paints and show nothing.
+  const MIN_MS = 33, MAX_MS = 500;
   // Ring radius as a % of the stage. The response circles are 17% wide, so they
   // reach RING + 8.5% from centre — keep that under 50% or they clip the edge.
   const RING = 40;
@@ -1894,18 +2050,20 @@ function ufov() {
     targetDir = Math.random() * DIRS | 0;
     const bits = [`<div class="uf-centre ${centreIsCircle ? "circle" : "square"}"></div>`];
     const tgt = `<div class="uf-target" id="uf-tgt"></div>`;
-    // Distractors sit on the same ring so they compete for attention rather
-    // than just filling empty space.
-    const junk = Array.from({ length: CLUTTER }, () => `<div class="uf-junk"></div>`).join("");
-    stageEl().innerHTML = bits.join("") + tgt + junk;
+    stageEl().innerHTML = bits.join("") + tgt +
+      Array.from({ length: CLUTTER }, () => `<div class="uf-junk${L >= 7 ? " alike" : ""}"></div>`).join("");
     place($("#uf-tgt"), targetDir, RING);
-    stageEl().querySelectorAll(".uf-junk").forEach(el => {
-      const dir = Math.random() * DIRS;
-      const a = (Math.PI * 2 * dir) / DIRS - Math.PI / 2;
-      const r = 16 + Math.random() * 30;
-      el.style.left = (50 + Math.cos(a) * r) + "%";
-      el.style.top = (50 + Math.sin(a) * r) + "%";
-    });
+    // Clutter has to compete with the target or it is just wallpaper: dim specks
+    // around a bright dot are ignored without effort. These match the target's
+    // size and brightness, and from Lv 7 its colour, leaving only the shape. The
+    // target's own ring fills first; fixed slots keep anything from overlapping.
+    const ring = [], rest = [];
+    for (let d = 0; d < DIRS; d++) {
+      if (d !== targetDir) ring.push([d, RING]);
+      rest.push([d, 21], [d, 30.5], [d + .5, 26], [d + .5, RING]);
+    }
+    const slots = shuffled(ring).concat(shuffled(rest));
+    stageEl().querySelectorAll(".uf-junk").forEach((el, i) => place(el, slots[i][0], slots[i][1]));
     const shown = Math.max(MIN_MS, Math.round(duration));
     presented.push(shown);
     later(showMask, shown);
@@ -2007,7 +2165,7 @@ function ufov() {
   // Measured synchronously on purpose: getBoundingClientRect already flushes
   // layout, and requestAnimationFrame does not run while the page is hidden —
   // which would leave the drill stuck on its intro until the app came back.
-  const px = stageEl().getBoundingClientRect().width * 0.42;
+  const px = stageEl().getBoundingClientRect().width * RING / 100;
   const deg = Math.round(Math.atan((px / 96 * 2.54) / 32) * 180 / Math.PI);
   // The ring is circular, so its size is capped by the SHORTER axis — which in
   // landscape is height minus chrome. Portrait trains a wider field on a phone.
@@ -2022,7 +2180,8 @@ function ufov() {
         "<b style='color:var(--warn)'>yellow dot</b> flashes on one of the dashed rings.",
       "It's gone in a blink. You'll be asked <b>both</b>: which shape was in the middle, " +
         "then <b>tap the ring</b> where the yellow dot was.",
-      "A trial only counts if you get <b>both</b> right."
+      "A trial only counts if you get <b>both</b> right." +
+        (CLUTTER ? " Ignore the triangles." : "")
     ],
     note: `Catching the dot without looking straight at it is the whole point — this screen shows it about
       <b>${deg}°</b> out from centre.` +
@@ -2031,9 +2190,435 @@ function ufov() {
   });
 }
 
+/* ---------- NAMES & FACES ----------
+   The only LONG-TERM memory exercise here: every other one tests memory over
+   seconds. You meet people, do something else, then recall them, and they come
+   back 1, 3 and 7 days later. Pulling a memory back after a gap is what makes it
+   last, so the delay is the exercise and must not be skipped. */
+const NAMES_DELAY = 3 * 60000;
+const REVIEW_DAYS = [1, 3, 7];
+const REVIEW_MAX = 6;
+const DECK_MAX = 30;
+const NAME_LIST = ["Alex", "Amal", "Ariel", "Ash", "Bao", "Blake", "Casey", "Charlie", "Dana", "Devon", "Eden", "Ellis",
+  "Emery", "Farah", "Finley", "Frankie", "Gale", "Harper", "Hana", "Indra", "Jamie", "Jaya", "Jess", "Jordan", "Jun", "Kai",
+  "Kim", "Lee", "Logan", "Mika", "Morgan", "Nico", "Noor", "Omari", "Parker", "Quinn", "Ravi", "Remy", "Riley", "Robin",
+  "Rowan", "Sam", "Sasha", "Skyler", "Taylor", "Toni", "Wei", "Yuki"];
+/* skin, hair style, hair colour, glasses, beard, extra, top */
+const FACE_RANGE = [6, 8, 6, 3, 3, 3, 6];
+const FACE_WEIGHT = [1, 2, 1, 1, 1, 1, .5];
+const faceGap = (a, b) => a.reduce((sum, v, i) => sum + (v !== b[i] ? FACE_WEIGHT[i] : 0), 0);
+
+function faceSvg(f) {
+  const skin = ["#ffe0c4", "#f3c396", "#dba06d", "#b97a4b", "#8c5630", "#5f3a22"][f[0]];
+  const hair = ["#1c1a1f", "#5a3620", "#a65e2e", "#e3bd62", "#b9bdc9", "#b8332b"][f[2]];
+  const top = ["#4965d6", "#c2415c", "#2b8a63", "#d08a1e", "#7a4fc0", "#5b6478"][f[6]];
+  const ink = "#2a1d1a";
+  const back = {
+    3: `<path d="M24 46 Q22 14 50 13 Q78 14 76 46 L79 80 H21 Z" fill="${hair}"/>`,
+    4: [[27,30],[24,43],[28,56],[73,30],[76,43],[72,56],[38,19],[50,15],[62,19]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="${hair}"/>`).join(""),
+    5: `<circle cx="50" cy="12" r="10" fill="${hair}"/>`
+  }[f[1]] || "";
+  const front = [
+    "",
+    `<path d="M27 42 Q26 17 50 17 Q74 17 73 42 Q66 28 50 28 Q34 28 27 42Z" fill="${hair}"/>`,
+    `<path d="M26 44 Q24 16 52 16 Q76 17 74 44 Q71 30 60 29 Q42 33 36 25 Q30 32 26 44Z" fill="${hair}"/>`,
+    `<path d="M26 48 Q26 18 50 18 Q74 18 74 48 Q70 30 50 25 Q30 30 26 48Z" fill="${hair}"/>`,
+    `<path d="M29 36 Q36 20 50 21 Q64 20 71 36 Q60 28 50 29 Q40 28 29 36Z" fill="${hair}"/>`,
+    `<path d="M27 42 Q27 18 50 18 Q73 18 73 42 Q66 25 50 25 Q34 25 27 42Z" fill="${hair}"/>`,
+    `<path d="M26 40 L25 22 L34 27 L37 12 L46 23 L53 9 L59 23 L68 13 L68 28 L76 23 L74 40 Q66 29 50 29 Q34 29 26 40Z" fill="${hair}"/>`,
+    `<path d="M26 34 Q26 12 50 12 Q74 12 74 34 Z" fill="${hair}"/><rect x="22" y="31" width="42" height="6" rx="3" fill="${hair}"/>`
+  ][f[1]];
+  const beard = ["",
+    `<path d="M39 62 Q50 55 61 62 Q50 66 39 62Z" fill="${hair}"/>`,
+    `<path d="M27 50 Q28 82 50 83 Q72 82 73 50 Q68 61 60 59 Q50 55 40 59 Q32 61 27 50Z" fill="${hair}"/>`][f[4]];
+  const glasses = ["",
+    `<g fill="none" stroke="${ink}" stroke-width="2.4"><circle cx="40" cy="47" r="8.5"/><circle cx="60" cy="47" r="8.5"/><path d="M48.5 46h3"/></g>`,
+    `<g fill="none" stroke="#c9302c" stroke-width="3"><rect x="30" y="40" width="17" height="13" rx="2"/><rect x="53" y="40" width="17" height="13" rx="2"/><path d="M47 45h6"/></g>`][f[3]];
+  const extra = ["",
+    `<circle cx="25" cy="59" r="3" fill="#ffc94d"/><circle cx="75" cy="59" r="3" fill="#ffc94d"/>`,
+    [[34,57],[38,60],[42,57],[58,57],[62,60],[66,57]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#8a4b2a"/>`).join("")][f[5]];
+  return `<svg viewBox="0 0 100 100" class="face" role="img" aria-label="A face to remember">
+    <rect width="100" height="100" rx="14" fill="#38426f"/>${back}
+    <path d="M16 100 Q18 82 40 80 H60 Q82 82 84 100Z" fill="${top}"/>
+    <rect x="42" y="70" width="16" height="16" rx="6" fill="${skin}"/>
+    <circle cx="26" cy="50" r="5" fill="${skin}"/><circle cx="74" cy="50" r="5" fill="${skin}"/>
+    <ellipse cx="50" cy="49" rx="24" ry="29" fill="${skin}"/>
+    ${beard}${front}
+    <circle cx="40" cy="47" r="2.7" fill="${ink}"/><circle cx="60" cy="47" r="2.7" fill="${ink}"/>
+    <path d="M50 50 L47.5 57 H52" fill="none" stroke="${ink}" stroke-opacity=".5" stroke-width="1.6"/>
+    <path d="M42 67 Q50 72 58 67" fill="none" stroke="${f[4] === 2 ? "#ffd9d0" : ink}" stroke-width="2.2" stroke-linecap="round"/>
+    ${glasses}${extra}</svg>`;
+}
+
+/* People already waiting for review stay out of the new set, by name and by looks. */
+function newPeople(count) {
+  const known = db.names.deck.slice();
+  const free = shuffled(NAME_LIST.filter(n => !known.some(p => p.name === n)));
+  const made = [];
+  while (made.length < count && free.length) {
+    let pick = null, gap = -1;
+    for (let i = 0; i < 40 && gap < 4; i++) {
+      const f = FACE_RANGE.map(n => Math.random() * n | 0);
+      const near = Math.min(9, ...made.map(p => faceGap(p.f, f)), ...known.map(p => faceGap(p.f, f) + 1));
+      if (near > gap) { gap = near; pick = f; }
+    }
+    made.push({ name: free.pop(), f: pick });
+  }
+  return made;
+}
+
+const dueReviews = () => db.names.deck.filter(p => p.due <= dayNo()).sort((a, b) => a.due - b.due).slice(0, REVIEW_MAX);
+const namesWait = () => db.names.pending ? Math.max(0, db.names.pending.t + NAMES_DELAY - Date.now()) : 0;
+function namesStatus() {
+  if (db.names.pending) {
+    const wait = namesWait();
+    return wait ? `Recall ready in ${Math.ceil(wait / 60000)} min` : "Recall is ready";
+  }
+  const due = dueReviews().length;
+  return due ? `${due} ${due === 1 ? "person" : "people"} to review` : "";
+}
+
+/* Show faces one at a time and ask for the name. Wrong answers always show the
+   right one. With `again`, a miss comes back until it is answered correctly. */
+function askFaces(people, { title, choices, again = false, onAnswer = () => {}, onDone }) {
+  const L = gd("names").level, queue = people.slice();
+  let done = 0;
+  const next = () => {
+    const p = queue.shift();
+    if (!p) { onDone(); return; }
+    stats().innerHTML = `<span>Lv <b>${L}</b></span><span>Left <b>${queue.length + 1}</b></span>`;
+    // Others from the same group come first: telling THEM apart is the memory
+    // being tested. Unfamiliar names only fill the remaining places.
+    const others = shuffled(people.filter(o => o.name !== p.name).map(o => o.name));
+    const lures = shuffled(NAME_LIST.filter(n => n !== p.name && !others.includes(n)));
+    const names = shuffled([p.name, ...others.concat(lures).slice(0, choices - 1)]);
+    arena().innerHTML = `<div class="muted">${title}</div>${faceSvg(p.f)}
+      <div class="choices">${names.map(n => `<button type="button" data-n="${n}">${n}</button>`).join("")}</div>
+      <div class="feedback" id="nf-fb" aria-live="polite"></div>`;
+    const shownAt = activeNow();
+    let answered = false;
+    const buttons = [...arena().querySelectorAll(".choices button")];
+    buttons.forEach(b => {
+      b.onclick = () => {
+        if (answered || activeNow() - shownAt < 200) return;      // carried-over tap
+        answered = true;
+        const ok = b.dataset.n === p.name;
+        buttons.forEach(x => { x.disabled = true; if (x.dataset.n === p.name) x.classList.add("right"); });
+        if (!ok) b.classList.add("wrong");
+        $("#nf-fb").textContent = ok ? "✓ Yes" : `✗ This is ${p.name}`;
+        $("#nf-fb").className = "feedback " + (ok ? "good" : "bad");
+        onAnswer(p, ok);
+        if (!ok && again) queue.splice(Math.min(2, queue.length), 0, p);
+        later(next, ok ? 800 : 2000);
+      };
+    });
+  };
+  next();
+}
+
+function names() {
+  const L = gd("names").level, N = db.names;
+  const choices = P.namesOptions(L);
+  stats().innerHTML = "";
+
+  if (N.pending && mode !== "workout" && namesWait() > 0) {
+    namesLater(`They need a little time to settle. Come back in about ${Math.ceil(namesWait() / 60000)} min.`);
+    return;
+  }
+
+  if (N.pending) {
+    const set = N.pending;
+    drillIntro("names", {
+      steps: ["You'll see the people you met earlier, one at a time.", "Tap the right name for each face.",
+        "If one won't come, take a moment before guessing. The effort is what strengthens the memory."],
+      note: `<b>${set.people.length}</b> people to recall.` + (set.total ? ` Your ${set.total} review${set.total > 1 ? "s" : ""} from earlier count too.` : ""),
+      begin: () => {
+        let right = set.right;
+        askFaces(shuffled(set.people), {
+          title: "Who is this?", choices,
+          onAnswer: (p, ok) => { if (ok) right++; },
+          onDone: () => {
+            const total = set.people.length + set.total;
+            set.people.forEach(p => N.deck.push({ name: p.name, f: p.f, stage: 0, due: dayNo() + 1 }));
+            // Oldest friends leave first once the group is full.
+            N.deck = N.deck.sort((a, b) => a.stage - b.stage).slice(0, DECK_MAX);
+            N.pending = null;
+            const pct = Math.round(right / total * 100);
+            finish("names", pct, `${pct}%<div class="muted" style="font-size:.8rem;font-weight:400;margin-top:7px">
+              ${right} of ${total} remembered. They'll be back for a quick review tomorrow.</div>`);
+          }
+        });
+      }
+    });
+    return;
+  }
+
+  const count = P.namesCount(L), due = dueReviews();
+  drillIntro("names", {
+    steps: [
+      ...(due.length ? [`First, a quick review of <b>${due.length}</b> ${due.length === 1 ? "person" : "people"} from earlier days.`] : []),
+      `Meet <b>${count}</b> new people and learn their names.`,
+      "Practise once, then go and do something else.",
+      "Later you'll be asked who they are. That delayed recall is your score."
+    ],
+    note: "It helps to tie each name to something you can see, such as the glasses or the hair.",
+    begin: () => {
+      if (!N.carry || N.carry.day !== dayNo()) N.carry = { day: dayNo(), right: 0, total: 0 };
+      if (!due.length) { meet(); return; }
+      askFaces(shuffled(due), {
+        title: "From earlier days. Who is this?", choices,
+        onAnswer: (p, ok) => {
+          N.carry.total++;
+          if (ok) N.carry.right++;
+          p.stage = ok ? p.stage + 1 : 0;
+          if (p.stage >= REVIEW_DAYS.length) N.deck = N.deck.filter(x => x !== p);   // well learned
+          else p.due = dayNo() + REVIEW_DAYS[p.stage];
+          persist();
+        },
+        onDone: meet
+      });
+    }
+  });
+
+  function meet() {
+    const people = newPeople(count);
+    let i = 0;
+    const show = () => {
+      if (i >= people.length) {
+        askFaces(shuffled(people), { title: "Practice. Who is this?", choices, again: true, onDone: () => save(people) });
+        return;
+      }
+      const p = people[i++];
+      stats().innerHTML = `<span>Lv <b>${L}</b></span><span>Meeting <b>${i}/${people.length}</b></span>`;
+      arena().innerHTML = `<div class="muted">This is</div>${faceSvg(p.f)}
+        <div class="nf-name">${p.name}</div><button class="big" id="nf-next" disabled>Next</button>`;
+      later(() => { $("#nf-next").disabled = false; }, 1200);
+      $("#nf-next").onclick = show;
+    };
+    show();
+  }
+
+  function save(people) {
+    N.pending = { t: Date.now(), people, right: N.carry.right, total: N.carry.total };
+    N.carry = null;
+    markStep("learn");
+    persist();
+    namesLater(mode === "workout" ? "You'll be asked who they are at the end of the workout."
+      : "Do another exercise, then come back in about 3 minutes to see who you remember.");
+  }
+
+  function namesLater(text) {
+    stats().innerHTML = "";
+    arena().innerHTML = `<div class="intro-head">🧑 Now let them sink in</div><div class="muted">${text}</div>
+      <div class="finish-actions" id="finish-actions">
+        ${nextButton() || `<button class="big" onclick="showCoach()">Do another exercise</button>`}
+        <button class="big ghost" onclick="goMenu()">Menu</button>
+      </div><div class="finish-hint" id="finish-hint">one moment…</div>`;
+    armFinishActions();
+  }
+}
+
+/* ---------- REMEMBER TO ----------
+   PROSPECTIVE memory: holding on to an intention while busy with something else,
+   then acting on it without being reminded. The odd/even task is there to keep
+   you busy, so ignoring it scales the score down. */
+function prosp() {
+  const L = gd("prosp").level, PACE = P.prospPace(L), TRIALS = 48, CUES = 8;
+  const ri = n => Math.random() * n | 0;
+  const contains = d => ({ text: `any number with a <b>${d}</b> in it`, test: n => String(n).includes(String(d)) });
+  const exact = n => ({ text: `the number <b>${n}</b>`, test: x => x === n });
+  const doubles = { text: "any <b>double</b>, like 33", test: n => n % 11 === 0 };
+  const tens = { text: "any number whose digits <b>add up to 10</b>, like 64", test: n => (n / 10 | 0) + n % 10 === 10 };
+  const a = 12 + ri(40), b = 53 + ri(40), d = 2 + ri(7);
+  const RULES = [[exact(a)], [exact(a), exact(b)], [contains(d)], [contains(d), exact(a)], [doubles], [doubles, contains(d)],
+    [tens], [tens, exact(a)], [tens, doubles], [tens, doubles, contains(d)]][L - 1];
+  const isCue = n => RULES.some(r => r.test(n));
+  const all = Array.from({ length: 90 }, (_, i) => i + 10);
+  const plain = all.filter(n => !isCue(n));
+
+  // Nothing to flag for the first few, so the instruction has to survive a while.
+  const cueAt = new Set(Array.from({ length: CUES }, (_, i) => 7 + i * 5 + ri(3)));
+  const stream = [];
+  for (let i = 0; i < TRIALS; i++) {
+    const rule = RULES[ri(RULES.length)];
+    const from = cueAt.has(i) ? all.filter(rule.test) : plain;
+    let n;
+    do { n = from[ri(from.length)]; } while (n === stream[i - 1]);
+    stream.push(n);
+  }
+
+  let i = -1, caught = 0, falseFlags = 0, sorted = 0, open = false, shownAt = 0, timer = null, bar = null;
+  const tick = () => {
+    stats().innerHTML = `<span>Lv <b>${L}</b></span><span>Number <b>${Math.min(i + 1, TRIALS)}/${TRIALS}</b></span>`;
+  };
+  const answer = what => {
+    if (!open || (what && activeNow() - shownAt < 150)) return;   // carried-over tap
+    open = false;
+    cancelTimer(timer); cancelTimer(bar);
+    const n = stream[i], cue = isCue(n), fb = $("#pm-fb");
+    fb.textContent = ""; fb.className = "feedback";
+    if (what === "flag") { if (cue) caught++; else falseFlags++; }
+    // A missed flag is deliberately not pointed out: a reminder would do the
+    // remembering for you. The result screen gives the count.
+    else if (!cue) {
+      if (what === (n % 2 ? "odd" : "even")) sorted++;
+      else { fb.textContent = what ? `✗ ${n} is ${n % 2 ? "odd" : "even"}` : "Too slow"; fb.className = "feedback bad"; }
+    }
+    $("#pm-num").textContent = "";
+    later(next, 220);
+  };
+  const next = () => {
+    i++;
+    tick();
+    if (i >= TRIALS) { done(); return; }
+    $("#pm-num").textContent = stream[i];
+    open = true;
+    shownAt = activeNow();
+    const fill = $("#qfill");
+    fill.style.width = "100%";
+    bar = every(() => { fill.style.width = (Math.max(0, 1 - (activeNow() - shownAt) / PACE) * 100).toFixed(1) + "%"; }, 50);
+    timer = later(() => answer(null), PACE);
+  };
+  const done = () => {
+    const others = TRIALS - CUES, accuracy = sorted / others;
+    const pct = Math.round(Math.max(0, caught / CUES - falseFlags / others) * Math.min(1, accuracy / .8) * 100);
+    finish("prosp", pct, `${pct}%<div class="muted" style="font-size:.8rem;font-weight:400;margin-top:7px">
+      Flagged ${caught} of ${CUES}${falseFlags ? `, with ${falseFlags} flagged by mistake` : ""}. Odd or even: ${Math.round(accuracy * 100)}% right${accuracy < .8 ? ", and below 80% lowers the score" : ""}.</div>`);
+  };
+
+  tick();
+  drillIntro("prosp", {
+    steps: ["Numbers appear one at a time. Tap <b>Odd</b> or <b>Even</b> for each, quickly.",
+      "But for the special numbers below, tap <b>🚩 Flag</b> instead.",
+      "You won't be reminded, so you have to remember to do it."],
+    extra: `<div class="pm-rule">Tap 🚩 for ${RULES.map(r => r.text).join(", or ")}</div>`,
+    note: "It's the same skill as remembering to post a letter on the way to work. Start when the instruction has sunk in.",
+    start: "Got it, start",
+    begin: () => {
+      arena().innerHTML = `<div class="muted">Odd or even?</div><div class="pm-num" id="pm-num"></div>
+        <div class="qtrack"><div class="qfill" id="qfill"></div></div>
+        <div class="choices pm-keys"><button type="button" data-k="odd">Odd</button><button type="button" data-k="even">Even</button>
+          <button type="button" class="pm-flag" data-k="flag">🚩 Flag</button></div>
+        <div class="feedback" id="pm-fb" aria-live="polite"></div>`;
+      arena().querySelectorAll(".pm-keys button").forEach(btn => { btn.onclick = () => answer(btn.dataset.k); });
+      later(next, 700);
+    }
+  });
+}
+
+/* ---------- PATTERN REASONING ----------
+   Series completion, the kind of task ACTIVE's reasoning arm trained. */
+const LETTER = n => String.fromCharCode(65 + n);
+const RULE_BOOK = (() => {
+  const r = (lo, hi) => lo + (Math.random() * (hi - lo + 1) | 0);
+  const grow = (start, n, step) => { const t = [start]; while (t.length < n + 1) t.push(step(t[t.length - 1], t.length - 1, t)); return t; };
+  return [   // easiest first; each gives the terms, answer last
+    () => { const d = r(2, 9); return { t: grow(r(1, 20), 5, x => x + d), why: `add ${d} each time` }; },
+    () => { const d = r(2, 9); return { t: grow(r(60, 95), 5, x => x - d), why: `take away ${d} each time` }; },
+    () => { const d = r(1, 3); return { t: grow(r(0, 25 - 5 * d), 5, x => x + d), letters: true, why: d === 1 ? "the next letter each time" : `move on ${d} letters each time` }; },
+    () => { const m = r(2, 3); return { t: grow(r(1, 4), 5, x => x * m), why: m === 2 ? "double each time" : "times 3 each time" }; },
+    () => { const d = r(1, 3); return { t: grow(r(5 * d, 25), 5, x => x - d), letters: true, why: `go back ${d} letter${d > 1 ? "s" : ""} each time` }; },
+    () => { const s = r(1, 4), g = r(1, 3); return { t: grow(r(1, 12), 5, (x, i) => x + s + g * i), why: `the step grows by ${g} each time` }; },
+    () => { const a = r(5, 9), b = r(1, 4); return { t: grow(r(5, 20), 6, (x, i) => i % 2 ? x - b : x + a), why: `add ${a}, then take away ${b}` }; },
+    () => { const a = r(1, 9), b = r(20, 40), d = r(2, 5), e = r(2, 5); return { t: Array.from({ length: 7 }, (_, i) => i % 2 ? b + e * (i >> 1) : a + d * (i >> 1)), why: `two series take turns: one adds ${d}, the other adds ${e}` }; },
+    () => { const c = r(1, 5); return { t: grow(r(1, 5), 5, x => x * 2 + c), why: `double, then add ${c}` }; },
+    () => ({ t: grow(r(1, 5), 6, (x, i, t) => i ? x + t[i - 1] : x + r(1, 5)), why: "add the last two together" }),
+    () => { const c = r(2, 6); return { t: grow(r(2, 5), 6, (x, i) => i % 2 ? x + c : x * 2), why: `double, then add ${c}, taking turns` }; },
+    () => { const [a, b, c] = [r(1, 3), r(4, 6), r(7, 9)]; return { t: grow(r(1, 15), 7, (x, i) => x + [a, b, c][i % 3]), why: `the steps repeat: ${a}, ${b}, ${c}` }; },
+    () => { const a = r(0, 6), b = r(16, 25), d = r(1, 4), e = r(1, 4); return { t: Array.from({ length: 7 }, (_, i) => i % 2 ? b - e * (i >> 1) : a + d * (i >> 1)), letters: true, why: `two series take turns: one moves on ${d}, the other goes back ${e}` }; }
+  ];
+})();
+/* Every simple rule that fits ALL the shown terms, and what each would say next.
+   If any disagrees with the intended answer the question is unfair, so it is
+   thrown away and redrawn. */
+function otherAnswers(t) {
+  const n = t.length, out = [], d = t.slice(1).map((x, i) => x - t[i]);
+  const same = a => a.every(x => x === a[0]);
+  if (same(d)) out.push(t[n - 1] + d[0]);
+  if (t[0] && t.slice(1).every((x, i) => x * t[0] === t[1] * t[i])) out.push(t[n - 1] * t[1] / t[0]);
+  const dd = d.slice(1).map((x, i) => x - d[i]);
+  if (dd.length > 1 && same(dd)) out.push(t[n - 1] + d[d.length - 1] + dd[0]);
+  if (n > 3 && d[0] && Number.isInteger(d[1] / d[0])) {
+    const m = d[1] / d[0], c = t[1] - m * t[0];
+    if (t.slice(1).every((x, i) => x === m * t[i] + c)) out.push(m * t[n - 1] + c);
+  }
+  if (n > 4 && t.slice(2).every((x, i) => x === t[i] + t[i + 1])) out.push(t[n - 1] + t[n - 2]);
+  if (n > 5) {
+    const odd = t.filter((_, i) => i % 2 !== n % 2), mine = t.filter((_, i) => i % 2 === n % 2);
+    const steps = a => a.slice(1).map((x, i) => x - a[i]);
+    if (same(steps(odd)) && same(steps(mine))) out.push(mine[mine.length - 1] + steps(mine)[0]);
+  }
+  if (n > 5 && d.every((x, i) => i < 3 || x === d[i - 3])) out.push(t[n - 1] + d[d.length - 3]);
+  return out;
+}
+function makeSeries(L) {
+  const from = Math.round((L - 1) * .9), rules = RULE_BOOK.slice(from, from + (L >= 9 ? 5 : 4));
+  for (;;) {
+    const q = rules[Math.random() * rules.length | 0]();
+    const answer = q.t[q.t.length - 1], terms = q.t.slice(0, -1), last = terms[terms.length - 1], prev = terms[terms.length - 2];
+    const valid = x => q.letters ? x >= 0 && x <= 25 : x >= 0 && x < 1000;
+    if (!q.t.every(valid) || otherAnswers(terms).some(x => x !== answer)) continue;
+    // Wrong options are the likely slips: repeating the last step, or being just off.
+    const gap = Math.abs(answer - last) || 1;
+    const near = shuffled([...new Set([2 * last - prev, last + 1, answer - 1, answer + 1, answer - 2, answer + 2, answer + gap, answer - gap, answer + 3, answer - 3])]
+      .filter(x => x !== answer && valid(x))).slice(0, 4);
+    if (near.length < 4) continue;
+    const show = q.letters ? LETTER : String;
+    return { terms: terms.map(show), answer: show(answer), options: shuffled([answer, ...near]).map(show), why: q.why };
+  }
+}
+function reason() {
+  const L = gd("reason").level, QMS = P.reasonMs(L), QUESTIONS = 10;
+  let n = 0, right = 0;
+  const tick = () => {
+    stats().innerHTML = `<span>Lv <b>${L}</b></span><span>Question <b>${Math.min(n + 1, QUESTIONS)}/${QUESTIONS}</b></span><span>Right <b>${right}</b></span>`;
+  };
+  const round = () => {
+    if (n >= QUESTIONS) {
+      const pct = right * 10;
+      finish("reason", pct, `${right} of ${QUESTIONS}`);
+      return;
+    }
+    tick();
+    const q = makeSeries(L), shownAt = activeNow();
+    let answered = false;
+    arena().innerHTML = `<div class="muted">What comes next?</div>
+      <div class="ser">${q.terms.map(t => `<span>${t}</span>`).join("")}<span class="ser-q" id="ser-q">?</span></div>
+      <div class="qtrack"><div class="qfill" id="qfill"></div></div>
+      <div class="choices">${q.options.map(o => `<button type="button" data-o="${o}">${o}</button>`).join("")}</div>
+      <div class="ser-why" id="ser-why" aria-live="polite"></div>`;
+    const fill = $("#qfill"), buttons = [...arena().querySelectorAll(".choices button")];
+    const bar = every(() => { fill.style.width = (Math.max(0, 1 - (activeNow() - shownAt) / QMS) * 100).toFixed(1) + "%"; }, 100);
+    const settle = btn => {
+      if (answered) return;
+      answered = true;
+      cancelTimer(bar); cancelTimer(limit);
+      const ok = !!btn && btn.dataset.o === q.answer;
+      if (ok) right++;
+      n++;
+      buttons.forEach(b => { b.disabled = true; if (b.dataset.o === q.answer) b.classList.add("right"); });
+      if (btn && !ok) btn.classList.add("wrong");
+      $("#ser-q").textContent = q.answer;
+      // The rule is the lesson, so a miss waits for the player to read it.
+      $("#ser-why").innerHTML = `<span>${ok ? "✓" : btn ? "✗" : "Out of time."} The rule: ${q.why}.</span>` + (ok ? "" : `<button type="button" id="ser-next">Next</button>`);
+      if (ok) later(round, 1500);
+      else $("#ser-next").onclick = round;
+    };
+    const limit = later(() => settle(null), QMS);
+    buttons.forEach(b => { b.onclick = () => { if (activeNow() - shownAt >= 200) settle(b); }; });
+  };
+  tick();
+  drillIntro("reason", {
+    steps: ["A row of numbers or letters follows a hidden rule.", "Work out the rule and tap <b>what comes next</b>.",
+      "Miss one and you'll see the rule before moving on."],
+    note: `${QUESTIONS} questions, up to <b>${Math.round(QMS / 1000)} seconds</b> each. There's no bonus for speed, so take the time you need.`,
+    begin: round
+  });
+}
+
 /* ---------- PROGRESS VIEW ---------- */
 function showProgress(activeId) {
-  enterStage();
+  enterStage(mode);            // keep the way back into a workout or coached run
   stats().innerHTML = "";
   const id = activeId && GAME(activeId) ? activeId : (GAMES.find(g => gd(g.id).history.length) || GAMES[0]).id;
   const game = GAME(id), rec = gd(id), H = rec.history;
@@ -2043,6 +2628,7 @@ function showProgress(activeId) {
 
   if (!H.length) {
     arena().innerHTML = `${tabs}
+      ${nextButton()}
       <div class="muted" style="margin-top:30px">No sessions yet for <b>${game.name}</b>.<br>Finish a session and your chart starts here.</div>
       <button class="big" onclick="startGame('${id}')">Play ${game.name}</button>`;
     return;
@@ -2062,7 +2648,7 @@ function showProgress(activeId) {
     ${tabs}
     <div class="tiles">
       <div class="tile"><div class="lab">Current level</div><div class="val">Lv ${rec.level}</div></div>
-      <div class="tile"><div class="lab">Peak</div><div class="val">${peakIndex(id, H)}<span style="font-size:.8rem;color:var(--muted)">% of target</span></div></div>
+      <div class="tile"><div class="lab">Best at Lv ${rec.level}</div><div class="val">${bestAt(id, rec.level) === null ? "–" : `${fmtScore(id, bestAt(id, rec.level))} <span style="font-size:.8rem;color:var(--muted)">${game.unit}</span>`}</div></div>
       <div class="tile"><div class="lab">Sessions</div><div class="val">${rec.sessions}</div></div>
       <div class="tile"><div class="lab">Latest</div><div class="val">${lastIdx === null ? "—" : lastIdx}<span style="font-size:.8rem;color:var(--muted)">%</span></div>${deltaHtml}</div>
     </div>
@@ -2070,7 +2656,8 @@ function showProgress(activeId) {
       <h4>${game.name} — performance over time</h4>
       <div class="sub">100% = that level's target · raw ${fmtScore(id, last)} ${game.unit} at Lv ${H[H.length - 1].level} · ${rec.level === MAXLV ? "max-level" : "next"} target ${game.targetText(rec.level)}</div>
     </div>
-    <table class="histtable" id="histtable"></table>`;
+    <table class="histtable" id="histtable"></table>
+    ${nextButton()}`;
 
   drawChart(id, $("#chartbox"));
   drawTable(id, $("#histtable"));
@@ -2237,53 +2824,32 @@ function drawChart(id, box) {
   svg.addEventListener("blur", hideTip);
 }
 
-/* ---------- coached workout ----------
-   Goal: pull every drill up to the same level, so the weakest one is always the
-   one worth training. Selection is therefore driven by how far a drill has
-   fallen behind the strongest, not by how well you did last time. */
-let coachMode = false;
-let lastPlayedId = null;
+/* ---------- coach ----------
+   Goal: bring every exercise to the same level, without getting stuck. Being
+   behind counts, but so does time away, and nothing returns until a few others
+   have been done. Ranking on the gap alone served an exercise the player had
+   plateaued on for 114 of 150 simulated sessions. */
+const COACH_REST = 3;
 
 function coachRank() {
-  const levels = GAMES.map(g => gd(g.id).level);
-  const topLevel = Math.max(...levels);
-  const now = Date.now();
-  const lastAtOf = id => {
-    const h = gd(id).history;
-    return h.length ? h[h.length - 1].t : 0;          // never played sorts oldest
-  };
-  // Tie-break on recency by RANK, not by elapsed magnitude. Several drills
-  // played in one sitting are minutes apart, which a magnitude term rounds into
-  // a dead tie — and the coach then ping-pongs between the same two drills
-  // forever once levels are balanced. Rank keeps a strict rotation.
-  const oldestFirst = GAMES.map(g => g.id).sort((a, b) => lastAtOf(a) - lastAtOf(b));
-  const staleRank = {};
-  oldestFirst.forEach((id, i) => { staleRank[id] = oldestFirst.length - 1 - i; });   // 4 = stalest
-
-  return GAMES.map(game => {
-    const rec = gd(game.id);
-    const gap = topLevel - rec.level;                 // levels behind the leader
-    const untouched = rec.sessions === 0;
-    const lastAt = rec.history.length ? rec.history[rec.history.length - 1].t : null;
-    const daysIdle = lastAt === null ? 99 : Math.max(0, (now - lastAt) / 86400000);
-    let score =
-      gap * 100 +                                     // dominant: close the level gap
-      (untouched ? 60 : 0) +                          // never trained is a real gap too
-      staleRank[game.id] * 8;                         // 0-32: rotate, never outranks a gap
-    // Discourage — but never forbid — repeating the drill just finished. A drill
-    // a full level behind still outranks this penalty, which is what we want.
-    if (game.id === lastPlayedId) score -= 45;
-    return { game, rec, gap, untouched, daysIdle, score, topLevel };
+  // Names & Faces needs a delay between its halves, so it is scheduled separately.
+  const pool = GAMES.filter(g => g.id !== "names");
+  const topLevel = Math.max(...pool.map(g => gd(g.id).level));
+  const times = [];
+  GAMES.forEach(g => gd(g.id).history.forEach(h => times.push(h.t)));
+  return pool.map(game => {
+    const rec = gd(game.id), last = rec.history.length ? rec.history[rec.history.length - 1].t : null;
+    const gap = topLevel - rec.level;
+    const since = last === null ? Infinity : times.filter(t => t > last).length;   // sessions of anything else
+    const score = Math.min(gap, 4) * 15 + Math.min(since, 30) * 10 - (since < COACH_REST ? 1000 : 0);
+    return { game, rec, gap, since, score };
   }).sort((a, b) => b.score - a.score);
 }
 
-function coachReason(pick, ranked) {
-  const spread = pick.topLevel - Math.min(...ranked.map(r => r.rec.level));
-  if (pick.untouched) return "You haven't trained this one yet — it's the gap in your routine.";
-  if (pick.gap > 0) return `Lowest level at Lv ${pick.rec.level}, ${pick.gap} behind your strongest. Levelling this up closes the gap.`;
-  if (spread === 0 && pick.daysIdle >= 1) return `Everything is level at Lv ${pick.rec.level} — this is the one you've left longest.`;
-  if (spread === 0) return `All five are balanced at Lv ${pick.rec.level}. Keeping the whole set moving together.`;
-  return `Your least recently trained drill at this level.`;
+function coachReason(pick) {
+  if (pick.since === Infinity) return "You haven't tried this one yet.";
+  if (pick.gap > 0) return `At Lv ${pick.rec.level} it's ${pick.gap} behind your strongest, and it's had a rest.`;
+  return "It's been the longest since you did this one.";
 }
 
 function balanceBars(targetId) {
@@ -2299,37 +2865,107 @@ function balanceBars(targetId) {
 }
 
 function showCoach() {
-  enterStage();
-  coachMode = true;
+  enterStage("coach");
   stats().innerHTML = "";
-  const ranked = coachRank();
-  const pick = ranked[0];
-  const levels = GAMES.map(g => gd(g.id).level);
-  const spread = Math.max(...levels) - Math.min(...levels);
-  const headline = spread === 0
-    ? `All five drills balanced at Lv ${levels[0]}`
-    : `Levels range Lv ${Math.min(...levels)}–${Math.max(...levels)} · closing a gap of ${spread}`;
-
+  const recallReady = db.names.pending && namesWait() === 0;
+  const pick = coachRank()[0];
+  const game = recallReady ? GAME("names") : pick.game;
+  const why = recallReady ? "The people you met earlier are ready to be recalled." : coachReason(pick);
   arena().innerHTML = `
-    <div class="coach-eyebrow">Coached workout</div>
-    <div class="muted">${headline}</div>
-    ${balanceBars(pick.game.id)}
-    <div class="coach-eyebrow">Next up</div>
-    <div class="coach-next">${pick.game.emoji} ${pick.game.name}</div>
-    <div class="coach-why">${coachReason(pick, ranked)}</div>
+    <div class="muted">Next up</div>
+    <div class="coach-next">${game.emoji} ${game.name}</div>
+    <div class="coach-why">${why}</div>
     <div class="finish-actions" id="finish-actions">
-      <button class="big" onclick="coachStart('${pick.game.id}')">Start</button>
+      <button class="big" onclick="startGame('${game.id}', 'coach')">Start</button>
       <button class="big ghost" onclick="goMenu()">Menu</button>
     </div>
-    <div class="finish-hint" id="finish-hint">one moment…</div>`;
+    <div class="finish-hint" id="finish-hint">one moment…</div>
+    ${balanceBars(game.id)}`;
   // Same late-tap guard as the results screen: this view is reached straight
   // from finishing a drill, so a carried-over tap could launch the next one.
   armFinishActions();
 }
 
-function coachStart(id) {
-  startGame(id);
-  coachMode = true;   // startGame -> enterStage cleared it; this is still a coached run
+/* ---------- daily workout ----------
+   One exercise from each area, with Names & Faces wrapped around them so its
+   recall gets a real delay. A fixed finish line, because short daily sessions
+   are the part of all this that reliably pays off. */
+const stepsOf = daily => ["learn", ...daily.plan, "recall"];
+const stepGame = step => GAME(step === "learn" || step === "recall" ? "names" : step);
+
+function today() {
+  // Never roll over mid-workout: finishing at 00:05 still completes the plan.
+  if (!db.daily || (db.daily.day !== dayNo() && mode !== "workout")) {
+    const ranked = coachRank();
+    db.daily = { day: dayNo(), done: [], plan: shuffled(AREAS).map(area => ranked.find(r => r.game.area === area).game.id) };
+    if (!storageWasReset) persist();       // keep today's plan stable across reloads
+  }
+  return db.daily;
+}
+const nextStep = () => { const d = today(); return stepsOf(d).find(s => !d.done.includes(s)); };
+function workoutPosition() {
+  const steps = stepsOf(today()), i = steps.indexOf(nextStep());
+  return { n: i < 0 ? steps.length : i + 1, of: steps.length };
+}
+/* Counts however the exercise was started, so doing one from the menu still ticks it off. */
+function markStep(step) {
+  const d = today();
+  if (!stepsOf(d).includes(step) || d.done.includes(step)) return;
+  d.done.push(step);
+  if (!nextStep() && !db.days.includes(d.day)) db.days = db.days.concat(d.day).slice(-400);
+}
+function workoutNext() {
+  const step = nextStep();
+  if (!step) { showWorkoutDone(); return; }
+  // Nobody left to recall, for example after restoring an older backup.
+  if (step === "recall" && !db.names.pending) { markStep("recall"); persist(); workoutNext(); return; }
+  startGame(stepGame(step).id, "workout");
+}
+function streak() {
+  const days = new Set(db.days);
+  let d = dayNo(), n = 0;
+  if (!days.has(d)) d--;                 // today isn't over yet
+  while (days.has(d)) { n++; d--; }
+  return n;
+}
+function weekDots() {
+  const now = dayNo(), days = new Set(db.days);
+  return `<div class="week">${Array.from({ length: 7 }, (_, i) => {
+    const d = now - 6 + i, done = days.has(d);
+    // Day 0 was a Thursday.
+    const name = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"][((d % 7) + 7) % 7];
+    return `<span class="${done ? "done" : ""}${d === now ? " now" : ""}" aria-label="${name}: ${done ? "done" : "not done"}"><i>${done ? "✓" : ""}</i>${name}</span>`;
+  }).join("")}</div>`;
+}
+const streakText = () => { const n = streak(); return n ? `🔥 ${n} day${n > 1 ? "s" : ""} in a row` : ""; };
+
+function renderToday() {
+  const d = today(), steps = stepsOf(d), left = steps.filter(s => !d.done.includes(s));
+  const label = s => s === "learn" ? "Meet new people" : s === "recall" ? "Recall them" : GAME(s).name;
+  $("#today").innerHTML = `
+    <div class="today-top"><h2>${left.length ? "Today's workout" : "Done for today"}</h2><span class="streak">${streakText()}</span></div>
+    <ol class="today-steps">${steps.map(s => `<li class="${d.done.includes(s) ? "done" : ""}">${stepGame(s).emoji} ${label(s)}${d.done.includes(s) ? ' <b aria-label="done">✓</b>' : ""}</li>`).join("")}</ol>
+    ${weekDots()}
+    ${left.length
+      ? `<button class="big" onclick="workoutNext()">${d.done.length ? `Continue, ${left.length} to go` : "Start, about 8 minutes"}</button>`
+      : `<button class="big ghost" onclick="showCoach()">Keep training</button>`}`;
+}
+
+function showWorkoutDone() {
+  enterStage();
+  stats().innerHTML = "";
+  const d = today();
+  arena().innerHTML = `
+    <div class="bigtext" style="text-align:center">Workout done</div>
+    <div class="streak">${streakText()}</div>
+    ${weekDots()}
+    <div class="muted">You trained ${d.plan.map(id => GAME(id).name).join(", ")} and Names & Faces. See you tomorrow.</div>
+    <div class="finish-actions" id="finish-actions">
+      <button class="big" onclick="goMenu()">Finish</button>
+      <button class="big ghost" onclick="showCoach()">Keep training</button>
+    </div>
+    <div class="finish-hint" id="finish-hint">one moment…</div>`;
+  armFinishActions();
 }
 
 /* ---------- backup / restore ----------
@@ -2339,7 +2975,7 @@ function coachStart(id) {
 function showBackup() {
   enterStage();
   stats().innerHTML = "";
-  const payload = JSON.stringify(db);
+  let payload = JSON.stringify(db);
   arena().innerHTML = `
     <h3 style="font-size:1.05rem">💾 Backup &amp; restore</h3>
     <p class="muted" style="max-width:560px">Your scores are stored only on this device. Copy this text somewhere safe
@@ -2347,7 +2983,8 @@ function showBackup() {
     <textarea id="bk" readonly aria-label="Backup data"></textarea>
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
       <button id="bk-copy">📋 Copy backup</button>
-      <button class="ghost" id="bk-restore">↩️ Restore from pasted text</button>
+      <button class="ghost" id="bk-restore">↩️ Restore</button>
+      <button class="ghost hidden" id="bk-undo">Undo restore</button>
       <button class="ghost" onclick="goMenu()">Menu</button>
     </div>
     <div class="feedback" id="bk-msg" aria-live="polite"></div>`;
@@ -2364,33 +3001,50 @@ function showBackup() {
     msg.textContent = ok ? "✓ Copied to clipboard" : "Select the text above and copy it manually";
     msg.className = ok ? "feedback good" : "feedback bad";
   };
+  const say = (text, tone = "") => { msg.textContent = text; msg.className = "feedback " + tone; };
+  const counted = games => Object.values(games).reduce((n, r) => n + r.sessions, 0);
+  const sessions = n => `${n} session${n === 1 ? "" : "s"}`;
+  let checked = null;             // the exact text that has been looked at and offered
+  const undo = $("#bk-undo");
+  const refreshUndo = () => { try { undo.classList.toggle("hidden", !localStorage.getItem(UNDO_KEY)); } catch (error) { undo.classList.add("hidden"); } };
+  refreshUndo();
+  undo.onclick = () => {
+    let old = null;
+    try { old = JSON.parse(localStorage.getItem(UNDO_KEY)); localStorage.removeItem(UNDO_KEY); } catch (error) { /* reported below */ }
+    if (!old) { say("There is nothing to undo.", "bad"); refreshUndo(); return; }
+    loadDb(old);
+    say(persist() ? "✓ Back to your progress from before the restore." : "Undone for this session, but saving failed.", "good");
+    area.value = payload = JSON.stringify(db);
+    refreshUndo();
+  };
   $("#bk-restore").onclick = () => {
     area.removeAttribute("readonly");
-    if (!area.value.trim() || area.value === payload) {
-      msg.textContent = "Paste a backup into the box above first, then press Restore.";
-      msg.className = "feedback";
+    const text = area.value.trim(), button = $("#bk-restore");
+    if (!text || text === payload) {
+      say("Paste a backup into the box above, then press Restore.");
       area.focus();
+      area.select();
       return;
     }
-    let incoming;
-    try { incoming = JSON.parse(area.value); }
-    catch (error) {
-      msg.textContent = "✗ That is not a valid backup.";
-      msg.className = "feedback bad";
+    let incoming = null;
+    try { incoming = JSON.parse(text); } catch (error) { /* reported below */ }
+    const games = readGames(incoming), found = counted(games);
+    // An empty or unrelated file used to pass this point and wipe everything.
+    if (!found) { checked = null; button.textContent = "↩️ Restore"; say("✗ There is no Brain Gym progress in that text. Nothing was changed.", "bad"); return; }
+    if (checked !== text) {
+      checked = text;
+      button.textContent = `Replace with ${sessions(found)}`;
+      say(`This backup has ${sessions(found)}. You have ${sessions(counted(db.games))} here now. Press again to replace.`);
       return;
     }
-    const games = incoming && incoming.games && typeof incoming.games === "object" ? incoming.games : null;
-    if (!games) {
-      msg.textContent = "✗ That is not a valid backup.";
-      msg.className = "feedback bad";
-      return;
-    }
-    Object.keys(db.games).forEach(key => { delete db.games[key]; });
-    Object.keys(games).forEach(key => { db.games[key] = normalizeRecord(games[key], key); });
+    try { localStorage.setItem(UNDO_KEY, JSON.stringify(db)); } catch (error) { /* undo is a bonus */ }
+    loadDb(incoming);
     const saved = persist();
-    msg.textContent = saved ? "✓ Progress restored." : "Restored for this session, but saving failed.";
-    msg.className = saved ? "feedback good" : "feedback bad";
-    renderMenu();
+    checked = null;
+    button.textContent = "↩️ Restore";
+    payload = JSON.stringify(db);
+    refreshUndo();
+    say(saved ? "✓ Progress restored." : "Restored for this session, but saving failed.", saved ? "good" : "bad");
   };
 }
 
@@ -2412,6 +3066,7 @@ window.androidBack = () => {
   return false;
 };
 
+loadDb(parsedDb);
 if (!storageAvailable) showStorageWarning("Progress cannot be saved right now. This session will still work.");
 else if (storageWasReset) showStorageWarning("Previous progress data was unreadable and has been reset.");
 renderMenu();
