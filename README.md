@@ -25,7 +25,7 @@ Thirteen brain-training exercises that adapt to you, with a short daily workout.
 | 🔀 **Trail Making** | **Shifting** — alternate 1→A→2→B→3→C… | seconds per step |
 | 🔁 **Sequence Memory** | Short-term span — repeat a growing pattern | longest sequence |
 | 🔟 **Reverse Digits** | Verbal working memory — recall digits backwards | longest span |
-| 🧑 **Names & Faces** | **Long-term memory** — meet people, recall them later, and again 1, 3 and 7 days on | % remembered |
+| 🧑 **Names & Faces** | **Long-term memory** — hear a stranger's name once, chat, recall it later, and again 1, 3 and 7 days on | % remembered |
 | 🚩 **Remember To** | **Prospective memory** — act on an instruction while busy with something else | % caught, less false flags |
 | 💡 **Pattern Reasoning** | **Reasoning** — work out what comes next | % right of 10 |
 | 🔄 **Mental Rotation** | Spatial reasoning — same object, or mirror image? | points in 60s |
@@ -65,6 +65,20 @@ Implementation notes that matter for fairness:
   every other simple rule that fits its terms. If one gives a different answer the
   question is redrawn.
 - **Span tests allow two tries at each length**, so one slip is not read as a limit.
+
+### Names & Faces: practising an introduction
+
+The name is said once by the device's own voice (or shown for 2.5 seconds, if you
+choose reading). A short chat with a question then takes your attention away, as it
+would in real life. From level 3 there is no list to pick from: you recall the name,
+check it, and mark yourself.
+
+The 104 faces are computer-made, so nobody's likeness is used. They were picked and
+cropped from SFHQ-T2I (MIT, see [THIRD-PARTY.md](THIRD-PARTY.md)), using only the
+pictures made with FLUX.1 schnell (Apache 2.0). They are stored in `index.html` as
+340 px WebP and make up about 1.35 MB of it. There is one picture per person, so the
+exercise links a name to a face; it does not teach recognising someone from a new
+angle.
 
 ### Field of View and screen size
 

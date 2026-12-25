@@ -7,9 +7,12 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -18,19 +21,63 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
 
+import java.util.Locale;
+
 public class MainActivity extends Activity {
     private static final String HOME_URL = "file:///android_asset/index.html";
     private WebView web;
+    private TextToSpeech speech;
+    private volatile boolean speechReady;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        createSpeech();
         createWebView();
 
         // Android 13+ routes back through the dispatcher; onBackPressed is not called.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
+    }
+
+    /** WebView has no speech of its own, so Names & Faces borrows the phone's voice. */
+    private void createSpeech() {
+        speech = new TextToSpeech(this, status -> {
+            TextToSpeech engine = speech;
+            if (status != TextToSpeech.SUCCESS || engine == null) return;
+            try {
+                if (engine.setLanguage(Locale.US) < TextToSpeech.LANG_AVAILABLE) return;
+                Voice current = engine.getVoice();
+                if (current != null && current.isNetworkConnectionRequired()) return;
+                engine.setSpeechRate(0.95f);
+                speechReady = true;
+            } catch (RuntimeException error) {
+                speechReady = false; // The page falls back to showing the name.
+            }
+        });
+    }
+
+    /** The only calls the page can make into the app: speak, stop, and "can you speak?". */
+    private final class VoiceBridge {
+        @JavascriptInterface
+        public boolean ready() {
+            return speechReady;
+        }
+
+        @JavascriptInterface
+        public boolean say(String text, float pitch) {
+            TextToSpeech engine = speech;
+            if (!speechReady || engine == null || text == null || text.length() > 200) return false;
+            engine.setPitch(Math.max(0.5f, Math.min(2f, pitch)));
+            return engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "name") == TextToSpeech.SUCCESS;
+        }
+
+        @JavascriptInterface
+        public void hush() {
+            TextToSpeech engine = speech;
+            if (engine != null) engine.stop();
         }
     }
 
@@ -54,6 +101,9 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             settings.setSafeBrowsingEnabled(true);
         }
+
+        // Only the bundled page is ever loaded here; every other address is blocked below.
+        nextWeb.addJavascriptInterface(new VoiceBridge(), "AndroidVoice");
 
         nextWeb.setBackgroundColor(Color.parseColor("#0f1220"));
         nextWeb.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -153,6 +203,11 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        speechReady = false;
+        if (speech != null) {
+            speech.shutdown();
+            speech = null;
+        }
         if (web != null) {
             if (web.getParent() instanceof ViewGroup) {
                 ((ViewGroup) web.getParent()).removeView(web);
